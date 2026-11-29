@@ -107,7 +107,7 @@ const SCENE_RULES = (svg, name) => {
 test('the three vignette scenes keep the scene contract and move', () => {
   const hooks = {
     idle: ['anim-rock-a', 'anim-rock-b', 'anim-rock-c', 'anim-steam-a', 'anim-perch-a', 'anim-sway-a', 'anim-fly', 'anim-flap-a'],
-    'idle-trail': ['anim-walk-a', 'anim-walk-b', 'anim-walk-c', 'anim-walk-d', 'anim-drift-near', 'anim-drift-mid', 'anim-fly'],
+    'idle-trail': ['anim-walk-a', 'anim-walk-b', 'anim-walk-c', 'anim-walk-d', 'anim-walk-e', 'anim-walk-f', 'anim-walk-g', 'anim-walk-h', 'anim-drift-near', 'anim-drift-mid', 'anim-fly'],
     'idle-kayak': ['anim-row-a', 'anim-row-b', 'anim-row-c', 'anim-row-d', 'anim-row-e', 'anim-row-f', 'anim-drift-water', 'anim-heron-a', 'anim-leap-a'],
   };
   for (const v of V.VIGNETTES) {
@@ -126,43 +126,50 @@ test('the verdict is a campfire at the fork: fire, six figures, her hand giving 
   assert.match(svg, /#C8432F/i, 'the red board and her red trail');
 });
 
-/* ------------------------------------------------------------------ the house style (the owner, 2026-11-06: "Make Brynn match the rest of the wilson works character", her council "higher ranking trail park rangers"; before that, 2026-10-22: scouts that are not creepy, cleaner animation) */
+/* ------------------------------------------------------------------ the house style (the owner, 2026-11-29: "redesign brynn up to the wilso works standard with her fellow park rangers (the council) and the art style matches Sadie and Aaron, And Nick, and Louise"; 2026-11-06: her council "higher ranking trail park rangers") */
 
-const P = require('../tools/art/people');
-const HEAD_D = P.HEAD;
+const CAST = require('../tools/figure/cast.mjs');
+const RIG = require('../tools/figure/rig.mjs');
+const HEAD_D = CAST.HEAD;
 
-test('every picture is drawn in the vinyl-toy house style: the Kody and Louise head, a lit face, soft shadows, flat fills', () => {
+test('every picture is drawn on the shared figure rig: the house head, soft contact shadows, flat fills, no gradients', () => {
+  assert.equal(HEAD_D, RIG.HEAD, 'the head is the rig head Sadie and Aaron share');
   for (const n of ART) {
     const svg = read(`art/${n}`);
-    const heads = svg.split(`d="${HEAD_D}"`).length - 1;
-    assert.ok(heads >= 2, `${n} has a figure on the house head model`);
-    assert.ok((svg.match(/<radialGradient id="[a-z-]+-sk\d+"/g) || []).length >= 1, `${n}: each face is lit by its own gradient`);
-    assert.ok(/<ellipse [^>]*fill="#2A1D14" opacity="0?\.[12]\d?"/.test(svg), `${n}: a soft contact shadow`);
-    assert.ok(!/<pattern|<filter|feGaussianBlur|<mask/.test(svg), `${n}: flat fills, no patterns or blurs`);
-    for (const m of svg.matchAll(/<[a-z]+\b[^>]*stroke="#2A1D14"[^>]*>/g)) assert.match(m[0], /opacity="\.35"|stroke-width="2\.6"/, `${n}: no ink outline inside a figure: ${m[0].slice(0, 100)}`);
-    assert.match(svg, /<linearGradient id="[a-z-]+-sky\d+"/, `${n} is set in her valley under its sky`);
+    assert.ok(svg.includes(`d="${HEAD_D}"`), `${n} has a figure on the house head model`);
+    assert.ok(/<ellipse [^>]*fill="#2A1D14" opacity="\.[23]"/.test(svg), `${n}: a soft contact shadow`);
+    assert.ok(!/<linearGradient|<radialGradient|<pattern|<filter|feGaussianBlur|<mask/.test(svg), `${n}: flat fills, no gradients, patterns or blurs`);
   }
 });
 
-test('the rangers have faces: kind eyes with a catch-light, cheeks, a smile, and their seniority in gold', () => {
-  const K = require('../tools/art/kit');
-  K.reset('t');
-  for (const role of ['plum', 'ochre', 'glacier', 'sand', 'moss']) {
-    const g = P.front(P.RANGERS[role]);
-    assert.ok((g.match(/fill="#FFFDF7"/g) || []).length >= 2, `${role}: two eye whites`);
-    assert.ok((g.match(/<circle cx="-3\.4" cy="-3\.2" r="2\.9" fill="#FFF"\/>/g) || []).length >= 2, `${role}: a white catch-light in each eye`);
-    assert.match(g, new RegExp(`fill="${K.C.blush}" opacity="\.4"`), `${role}: rosy cheeks`);
-    assert.match(g, new RegExp(`stroke="${K.C.mouth}"|fill="${K.C.mouth}"`), `${role}: a smile`);
-    assert.ok((g.match(new RegExp(K.C.gold, 'g')) || []).length >= 4, `${role}: the gold of a senior ranger (hat cord, shield, bars)`);
-    assert.match(g, new RegExp(K.ROLE[role][0]), `${role}: wears their own colour`);
+test('the rangers are told apart at a glance: their own colour, their own face, gold rank; the review hides all of it', () => {
+  const keys = ['contrarian', 'first-principles', 'expansionist', 'outsider', 'executor'];
+  const looks = new Set();
+  for (const k of keys) {
+    const who = CAST.RANGERS[k];
+    const g = CAST.figure(who, { face: {} });
+    assert.ok((g.match(/fill="#FFFDF9"/g) || []).length >= 2, `${k}: two eye whites`);
+    assert.ok((g.match(/<circle cx="-3\.2" cy="-3\.4" r="2\.6" fill="#fff"\/>/g) || []).length >= 2, `${k}: a catch-light in each eye`);
+    assert.match(g, new RegExp(who.C.mouth), `${k}: a mouth`);
+    assert.match(g, new RegExp(CAST.GOLD.base), `${k}: the gold of a senior ranger`);
+    assert.match(g, new RegExp(CAST.ROLE[k].base), `${k}: wears their own colour`);
+    assert.ok(!g.includes('#C8432F'), `${k}: no red: red is Bryn's`);
+    looks.add([who.C.skin, who.hair, who.beard, who.moustache, who.glasses, who.hatKind].join('|'));
   }
-  const anon = P.front(P.anonymous(P.RANGERS.plum));
-  assert.ok(!new RegExp(K.ROLE.plum[0]).test(anon), 'the review hides whose colour is whose');
+  assert.equal(looks.size, 5, 'five different people, not one face five times');
+  const anon = CAST.figure(CAST.anonymous(CAST.RANGERS.contrarian), { face: {} });
+  assert.ok(!new RegExp(CAST.ROLE.contrarian.base).test(anon) && !new RegExp(CAST.GOLD.base).test(anon), 'the review hides colour and rank');
   for (const n of ['council', 'review', 'verdict']) {
     const title = read(`art/${n}.svg`).match(/<title>[^<]*/)[0];
-    assert.ok(!/hood|faceless/i.test(title), `${n}: the title does not call them hooded`);
     assert.match(title, /senior trail rangers/, `${n}: the council are senior trail rangers`);
   }
+});
+
+test('hands are the rig hands: three fingers and a thumb', () => {
+  const open = RIG.handOpen({ skin: '#E4A57A', skinShade: '#B7774C' });
+  assert.equal((open.match(/M-4\.4 -1L-5\.4 -10M0 -2L0 -12M4\.4 -1L5\.4 -10/g) || []).length, 2, 'three fingers, drawn with their shade');
+  const door = read('art.svg');
+  assert.match(door, /M-4\.4 -1L-5\.4 -10M0 -2L0 -12M4\.4 -1L5\.4 -10/, 'her waving hand is the three-finger rig hand');
 });
 
 test('the door figure is a 200 x 220 standing greeting on a transparent ground, one guarded style, the wave as its still', () => {
@@ -182,7 +189,7 @@ test('the door figure is a 200 x 220 standing greeting on a transparent ground, 
 
 /* ------------------------------------------------------------------ motion: whole drawings, swapped in steps */
 
-const CSSGEN = require('../tools/art/css');
+const CSSGEN = require('../tools/figure/css');
 const tokenSeconds = (name) => { const m = new RegExp(`--${name}:\\s*([\\d.]+)(m?s)`).exec(tokens); assert.ok(m, name); return Number(m[1]) / (m[2] === 'ms' ? 1000 : 1); };
 const BEAT = 0.4;
 
@@ -217,13 +224,13 @@ test('the frames in each scene match the table: the first is the still, the rest
 });
 
 test('the ground moves in step with her feet: a step of ground per frame of the walk, and the water a beat a step', () => {
-  const walk = tokenSeconds('loop-walk') / 4;
+  const walk = tokenSeconds('loop-walk') / 8;
   assert.ok(Math.abs(walk - BEAT) < 1e-9);
-  assert.ok(Math.abs(tokenSeconds('drift-near') / 45 - walk) < 1e-9, '45 steps of 15 px at one step per frame');
-  assert.ok(Math.abs(tokenSeconds('drift-mid') / 135 - walk) < 1e-9);
+  assert.ok(Math.abs(tokenSeconds('drift-near') / 90 - walk) < 1e-9, '90 steps of 7.5 px at one step per frame');
+  assert.ok(Math.abs(tokenSeconds('drift-mid') / 270 - walk) < 1e-9);
   assert.ok(Math.abs(tokenSeconds('drift-water') / 16 - BEAT) < 1e-9);
-  assert.match(css, /anim-drift-near \{ animation: drift-near var\(--drift-near\) steps\(45\) infinite; \}/);
-  assert.match(css, /@keyframes drift-near \{ to \{ transform: translateX\(-675px\); \} \}/, '45 steps of 15 px');
+  assert.match(css, /anim-drift-near \{ animation: drift-near var\(--drift-near\) steps\(90\) infinite; \}/);
+  assert.match(css, /@keyframes drift-near \{ to \{ transform: translateX\(-675px\); \} \}/, '90 steps of 7.5 px');
   assert.ok(Math.abs(tokenSeconds('loop-row') / 6 - BEAT) < 1e-9, 'six frames of paddling at a beat each');
 });
 

@@ -61,11 +61,15 @@ section { scroll-margin-top: var(--space-4); }
 
 /* ------------------------------------------------------------------ the trailhead */
 
-/* Phone: scene, Bryn's words, the trail map, the form. From 60em: the scene with the trail map under it on
-   the left; her words and the form in one column on the right. */
+/* Her office, on the model every WilsonWorks agent shares (Louise's, Sadie's, Aaron's): one framed room with the
+   scene large on the left and its status strip (the trail map) under it, her words in the right-hand column, the way
+   to bring her a question across the foot of the room, and her collection (the stone path, the trail markers) below it.
+   Phone: scene, her words, the trail map, the form, one column. */
 .trailhead {
-  display: grid; gap: var(--grid-gap); grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: var(--space-2);
+  display: grid; gap: var(--grid-gap); grid-template-columns: minmax(0, 1fr); align-items: start;
   grid-template-areas: "scene" "desk" "trail" "ask";
+  margin-top: var(--space-2); padding: var(--space-4); background: var(--color-panel);
+  border: 1px solid var(--color-line); border-radius: var(--radius-4);
 }
 .scene-card { grid-area: scene; }
 .trail-wrap { grid-area: trail; }
@@ -73,8 +77,7 @@ section { scroll-margin-top: var(--space-4); }
 .desk { grid-area: desk; }
 .ask { grid-area: ask; }
 @media (min-width: 60em) {
-  .trailhead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "scene desk" "trail desk" "ask ask"; grid-template-rows: auto 1fr auto; }
-  .ask { margin-top: var(--space-3); }
+  .trailhead { padding: var(--space-5); grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "scene desk" "trail desk" "ask ask"; grid-template-rows: auto 1fr auto; }
   .trailhead .ask-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .ask-actions { grid-column: 1 / -1; }
 }
@@ -121,7 +124,7 @@ section { scroll-margin-top: var(--space-4); }
 .link-btn:hover { color: var(--color-link-hover); }
 
 /* The trail map: the planned stops, the one we are at lit in trail red. */
-.trail { display: flex; flex-direction: column; gap: var(--space-2); position: relative; }
+.trail { display: flex; flex-direction: column; gap: var(--space-2); position: relative; isolation: isolate; }  /* its dashes sit behind the stops, above the room */
 .stop { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-ink-muted); }
 .stop-dot {
   flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--color-page);
@@ -134,7 +137,7 @@ section { scroll-margin-top: var(--space-4); }
 .trail-wrap.is-resting .stop { color: var(--color-ink-muted); }
 @media (min-width: 40em) {
   .trail { flex-direction: row; flex-wrap: wrap; gap: var(--space-3) 0; }
-  .stop { flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); flex: 1 1 0; min-width: 4.5rem; position: relative; }
+  .stop { flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); flex: 1 1 0; min-width: 4.5rem; position: relative; padding-inline: var(--space-1); }
   .stop::before {
     content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: var(--color-line-strong);
     background: repeating-linear-gradient(90deg, var(--color-line-strong) 0 6px, transparent 6px 11px); z-index: -1;
@@ -399,7 +402,7 @@ input::placeholder, textarea::placeholder { color: var(--color-ink-muted); opaci
 .md th { color: var(--color-ink-muted); }
 
 /* ------------------------------------------------------------------ scene motion (anim-* groups in art/*.svg) */
-/* The scenes are drawn in the WilsonWorks vinyl-toy style (Kody's and Louise's), and a figure changes pose the way a
+/* The scenes are drawn on the shared WilsonWorks figure rig (Sadie's and Aaron's), and a figure changes pose the way a
    flip book does: it is a set of whole drawings (frames) and the page shows one at a time, swapping with step-end timing.
    A pose change is a new drawing, never a part turning about a joint or sliding. The only things that travel are the
    ground (in steps, in time with her feet) and a far bird. Every loop is slow (a frame is held 0.4 s or longer), the
@@ -415,8 +418,8 @@ input::placeholder, textarea::placeholder { color: var(--color-ink-muted); opaci
 /* the ground that passes under a walker or a kayak: 15 px a step while she takes a step (0.4 s), the near layer three
    times as fast as the middle one; the water goes 10 px a step. Each tile is drawn twice (or long
    enough), so the loop has no seam. The far hills never move. */
-.scene .anim-drift-near { animation: drift-near var(--drift-near) steps(45) infinite; }
-.scene .anim-drift-mid { animation: drift-mid var(--drift-mid) steps(135) infinite; }
+.scene .anim-drift-near { animation: drift-near var(--drift-near) steps(90) infinite; }
+.scene .anim-drift-mid { animation: drift-mid var(--drift-mid) steps(270) infinite; }
 .scene .anim-drift-water { animation: drift-water var(--drift-water) steps(16) infinite; }
 @keyframes drift-near { to { transform: translateX(-675px); } }
 @keyframes drift-mid { to { transform: translateX(-675px); } }
@@ -427,7 +430,7 @@ input::placeholder, textarea::placeholder { color: var(--color-ink-muted); opaci
 @keyframes fly { to { transform: translateX(200px); } }
 @keyframes fly-fade { 0% { opacity: 0; } 6% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
 
-/* BEGIN scene frames: generated by tools/art/css.js from its table of slots. Change the table, not the numbers. */
+/* BEGIN scene frames: generated by tools/figure/css.js from its table of slots. Change the table, not the numbers. */
 .scene .anim-rock-a { animation: rock-a var(--loop-rock) step-end infinite; animation-delay: var(--phase, 0s); }
 .scene .anim-rock-b { animation: rock-b var(--loop-rock) step-end infinite; animation-delay: var(--phase, 0s); }
 .scene .anim-rock-c { animation: rock-c var(--loop-rock) step-end infinite; animation-delay: var(--phase, 0s); }
@@ -456,10 +459,18 @@ input::placeholder, textarea::placeholder { color: var(--color-ink-muted); opaci
 .scene .anim-walk-b { animation: walk-b var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
 .scene .anim-walk-c { animation: walk-c var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
 .scene .anim-walk-d { animation: walk-d var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
-@keyframes walk-a { 0% { opacity: 1; } 25% { opacity: 0; } }
-@keyframes walk-b { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes walk-c { 0% { opacity: 0; } 50% { opacity: 1; } 75% { opacity: 0; } }
-@keyframes walk-d { 0% { opacity: 0; } 75% { opacity: 1; } }
+.scene .anim-walk-e { animation: walk-e var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
+.scene .anim-walk-f { animation: walk-f var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
+.scene .anim-walk-g { animation: walk-g var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
+.scene .anim-walk-h { animation: walk-h var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
+@keyframes walk-a { 0% { opacity: 1; } 12.5% { opacity: 0; } }
+@keyframes walk-b { 0% { opacity: 0; } 12.5% { opacity: 1; } 25% { opacity: 0; } }
+@keyframes walk-c { 0% { opacity: 0; } 25% { opacity: 1; } 37.5% { opacity: 0; } }
+@keyframes walk-d { 0% { opacity: 0; } 37.5% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes walk-e { 0% { opacity: 0; } 50% { opacity: 1; } 62.5% { opacity: 0; } }
+@keyframes walk-f { 0% { opacity: 0; } 62.5% { opacity: 1; } 75% { opacity: 0; } }
+@keyframes walk-g { 0% { opacity: 0; } 75% { opacity: 1; } 87.5% { opacity: 0; } }
+@keyframes walk-h { 0% { opacity: 0; } 87.5% { opacity: 1; } }
 .scene .anim-graze-a { animation: graze-a var(--loop-graze) step-end infinite; animation-delay: var(--phase, 0s); }
 .scene .anim-graze-b { animation: graze-b var(--loop-graze) step-end infinite; animation-delay: var(--phase, 0s); }
 @keyframes graze-a { 0% { opacity: 1; } 55% { opacity: 0; } 75% { opacity: 1; } }
