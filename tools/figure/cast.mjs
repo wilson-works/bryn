@@ -128,27 +128,33 @@ function face(who, o = {}) {
 
 /* ------------------------------------------------------------------ hats and hair */
 
-/** Bryn's felt hat: a crown as wide as her head, pinched on top, a moss band, a wide brim that shades her brow. */
+/** Bryn's felt hat: a crown as wide as her head with a crease down the top and a pinch each side, a moss band, a wide
+ *  brim that shades her brow. */
 function feltHat(C) {
   return `<ellipse cx="100" cy="60" rx="52" ry="6" fill="${C.skinShade}" opacity=".32"/>` +
-    P('M46 52C44 28 62 6 100 5C138 6 156 28 154 52Z', C.felt) +
-    P('M118 7C140 13 156 30 154 52H132C136 34 132 18 118 7Z', C.feltShade) +
-    S('M100 7Q96 20 100 33', C.feltDeep, 2.6, ' opacity=".7"') +
+    P('M46 52C44 30 56 12 80 8Q90 7 100 13Q110 7 120 8C144 12 156 30 154 52Z', C.felt) +
+    P('M120 8C144 12 156 30 154 52H132C134 34 130 18 120 8Z', C.feltShade) +
+    // the crease down the crown and the pinches at the front
+    P('M100 13Q96 24 98 36L100 38L102 36Q104 24 100 13Z', C.feltDeep, ' opacity=".55"') +
+    S('M84 16Q80 24 82 34M116 16Q120 24 118 34', C.feltDeep, 2, ' opacity=".45"') +
     P('M45.6 41H154.4L154 52H46Z', C.band) + P('M132 41H154.4L154 52H132Z', '#4A5640') +
     `<ellipse cx="100" cy="54.5" rx="82" ry="11" fill="${C.feltShade}"/>` +
     `<ellipse cx="100" cy="52" rx="81" ry="8.6" fill="${C.felt}"/>` +
     P('M140 45C162 47 178 50 181 53C172 57 156 60 138 61C146 56 146 49 140 45Z', C.feltShade);
 }
 
-/** The rangers' campaign hat: a flat brim, a peaked crown as wide as the head and pinched in four, a gold cord with a
- *  bead in their colour. */
+/** The rangers' campaign hat: a flat brim and the four-dent peak (a crown that rises to a point, pinched in at the front,
+ *  the back and each side), a gold cord with a bead in their colour. The crown is as wide as the head at the brim. */
 function campaignHat(c, cord, bead) {
   return `<ellipse cx="100" cy="59" rx="52" ry="6" fill="${c.skinShade}" opacity=".3"/>` +
-    P('M46 52C47 34 60 16 76 9Q100 0 124 9C140 16 153 34 154 52Z', c.hat) +
-    P('M110 3Q118 5 124 9C140 16 153 34 154 52H130C130 34 122 17 110 3Z', c.hatShade) +
-    S('M89 10L93 34M111 10L107 34', c.hatDeep, 2.2, ' opacity=".55"') +
-    P('M51 45H149L152 52H48Z', cord) +
-    `<circle cx="80" cy="48.5" r="3.4" fill="${bead}"/>` +
+    // the crown: wide shoulders at the brim, straight flanks, a point on top
+    P('M46 52C46 42 52 34 62 28L96 3Q100 1 104 3L138 28C148 34 154 42 154 52Z', c.hat) +
+    P('M104 3L138 28C148 34 154 42 154 52H128L106 6Z', c.hatShade) +
+    // the four dents: the front pinch (a dark diamond under the point) and the two side dents
+    P('M100 5L91 24L100 36L109 24Z', c.hatDeep, ' opacity=".5"') + P('M100 5L95 22L100 30Z', c.hatShade, ' opacity=".6"') +
+    S('M97 6L70 34M103 6L130 34', c.hatDeep, 2, ' opacity=".45"') +
+    P('M50 45H150L152 52H48Z', cord) +
+    `<circle cx="78" cy="48.5" r="3.4" fill="${bead}"/>` +
     `<ellipse cx="100" cy="54.5" rx="76" ry="10" fill="${c.hatShade}"/><ellipse cx="100" cy="52" rx="75" ry="8" fill="${c.hat}"/>` +
     P('M136 45C158 47 172 49 176 52C167 56 152 59 136 60C142 55 142 49 136 45Z', c.hatShade);
 }
@@ -601,7 +607,8 @@ export function side(pose = {}) {
     P('M118 48C126 56 138 58 150 54L150 46H114Z', C.hair) +
     // the hat in profile: crown, band, brim
     `<ellipse cx="104" cy="60" rx="52" ry="6" fill="${C.skinShade}" opacity=".3"/>` +
-    P('M46 52C44 28 62 6 100 5C138 6 156 28 154 52Z', C.felt) + P('M118 7C140 13 156 30 154 52H132C136 34 132 18 118 7Z', C.feltShade) +
+    P('M46 52C44 30 56 12 80 8Q90 7 100 13Q110 7 120 8C144 12 156 30 154 52Z', C.felt) + P('M120 8C144 12 156 30 154 52H132C134 34 130 18 120 8Z', C.feltShade) +
+    S('M84 16Q80 24 82 34M116 16Q120 24 118 34', C.feltDeep, 2, ' opacity=".45"') +
     P('M45.6 41H154.4L154 52H46Z', C.band) + `<ellipse cx="104" cy="54" rx="86" ry="7.5" fill="${C.feltShade}"/><ellipse cx="104" cy="52.4" rx="85" ry="5.6" fill="${C.felt}"/>`;
   up += g(pose.tilt ? `rotate(${pose.tilt} 104 118)` : '', head);
   // near arm, in front of the body

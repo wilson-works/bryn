@@ -70,7 +70,7 @@ size: a signpost taller than she is, a rock she sits on at seat height.
 | `waiting.svg` | Leaning on her pole beside the finished signpost, its red board up the trail |
 | `premortem.svg` | On the hilltop, a hand shading her eyes, looking down at a washed-out bridge and a warning sign by the river |
 | `filing.svg` | Kneeling on the trail, laying a new stone in the line, a painted trail marker beside it |
-| `consulting.svg` | Standing at a cairn of old stones, the top one lifted off in her hands to read its painted mark |
+| `consulting.svg` | Standing at a cairn of old stones, one hand on it, its top stone held up by her face to read the painted mark |
 
 The top right corner (x 500 to 640, y 0 to 64) stays clear: the page's Pause button covers it.
 
@@ -93,7 +93,8 @@ on a plain wrapper inside it.
   the ground steps under her, 7.5 px a drawing, 90 steps a loop, each tile drawn twice so there is no seam. A planted
   foot moves back exactly 7.5 px a drawing with the ground, so it never slides; the other swings through the air. The
   middle ground goes at a third of that; the water 10 px a beat; a far bird. The hills never move.
-- **Hats sit on the head:** every crown is as wide as the head, so no bare head shows beside it.
+- **Hats sit on the head:** every crown is as wide as the head, so no bare head shows beside it. The rangers' campaign
+  hat has the four-dent peak (pinched front, back and sides to a point); Bryn's felt hat has a crease down its crown.
 - **Every hand has a job.** No hand hangs empty at the hip or rests at the waist: a spare hand holds a radio, a cup,
   binoculars, a rock, the staff, or waves.
 - **Things are their real size beside her:** a signpost is half again her height; her staff reaches her shoulder.

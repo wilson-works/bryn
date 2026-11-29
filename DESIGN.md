@@ -59,7 +59,7 @@ She is Louise's opposite on every count: outdoors, daylight, on the move, stone 
 | `waiting` | The advice is in; the decision is yours | Bryn leaning on her pole beside the signpost, its red board pointing up the trail |
 | `premortem` | "Six months from now this failed. Why?" | Bryn on the hilltop, hand shading her eyes, looking far down the chosen trail at a washed-out bridge |
 | `filing` | The decision goes in the log; a standing policy, when it qualifies | Bryn kneeling on the trail, laying a stone |
-| `consulting` | A lookup in the log before deciding again | Bryn standing at a cairn of old stones, lifting the top one to read its mark |
+| `consulting` | A lookup in the log before deciding again | Bryn at a cairn of old stones, one hand on it, holding its top stone up to read its mark |
 
 **The five rangers.** Five senior trail rangers, older and friendly (silver hair, kind eyes, gold rank on a campaign hat), told apart by one prop and one neckerchief colour, labelled only
 by the role title the skill already gives it, so newcomers meet five roles, not five more names:

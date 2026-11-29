@@ -235,9 +235,9 @@ export function idleKayak() {
   // the fish that leaps once a loop
   const fish = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="0" cy="0" rx="9" ry="4" fill="#8A9AA4"/><path d="M-8 0l-6 -5v10Z" fill="#8A9AA4"/><circle cx="5" cy="-1" r="1" fill="#2A1D14"/></g>`;
   b += frames('leap', [fish(470, 288, -40) + `<path d="M460 296q4 -5 8 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>`, fish(486, 276, 0), fish(502, 290, 40) + `<path d="M504 298q4 -5 8 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>`]);
-  // Bryn and her paddle: six whole drawings, a stroke on her near side (catch forward, pull back along the hull, lift
-  // out) and then the same on her far side. Her hands stay on the shaft and move back with it; the lower blade goes in
-  // ahead of her and comes out at her hip.
+  // Bryn and her paddle: six whole drawings. On her near side the near hand is low on the shaft and the blade goes in
+  // ahead of her (catch), pulls back along the hull (pull) and lifts out at her hip (exit); on her far side the near hand
+  // is the high one, its elbow up, and the low blade works behind the hull where we can't see it.
   const S = [100, 128];
   const paddle = (c, deg) => {
     const r = (deg * Math.PI) / 180, ux = Math.cos(r), uy = Math.sin(r);
@@ -245,33 +245,39 @@ export function idleKayak() {
     const [a1, a2] = [p(-96), p(96)];
     const blade = ([x, y]) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="14" ry="5.4" transform="rotate(${f(deg)} ${f(x)} ${f(y)})" fill="#B07A45"/>` +
       `<ellipse cx="${f(x + 1)}" cy="${f(y + 1.6)}" rx="10" ry="2.4" transform="rotate(${f(deg)} ${f(x)} ${f(y)})" fill="#8A5A30" opacity=".6"/>`;
-    return { shaft: `<path d="M${f(a1[0])} ${f(a1[1])}L${f(a2[0])} ${f(a2[1])}" stroke="#8A6A45" stroke-width="4.4" stroke-linecap="round"/>` + blade(a1), low: blade(a2), tip: a2, h1: p(-14), h2: p(14) };
+    return { shaft: `<path d="M${f(a1[0])} ${f(a1[1])}L${f(a2[0])} ${f(a2[1])}" stroke="#8A6A45" stroke-width="4.4" stroke-linecap="round"/>` + blade(a1), low: blade(a2), tip: a2, hi: p(-14), lo: p(14) };
   };
-  // [shaft middle, angle]: catch, pull, lift out
-  const STROKE = [[[118, 144], 36], [[106, 148], 44], [[94, 142], 28]];
+  // [shaft middle, angle] for catch, pull, exit: the low blade travels back from ahead of her to her hip
+  const NEAR = [[[118, 146], 38], [[100, 150], 52], [[80, 136], 40]];
+  const FAR = [[[116, 140], 32], [[100, 144], 46], [[84, 132], 36]];
   const toScene = ([x, y]) => [300 + (x - 100), 336 + (y - 207)];
+  const arm = (w) => [S, ik(S, w, 18, 18, 1), w];
+  const fistAt = ([x, y], deg, dark) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(deg + 90)}) scale(.92)">${handFist(dark ? { skin: BRYN_C.skinShade, skinShade: '#9A6240' } : { skin: BRYN_C.skin, skinShade: BRYN_C.skinShade })}</g>`;
   const strokes = [];
-  for (const sideOf of ['near', 'far']) {
-    for (const [c, deg] of STROKE) {
+  for (const [sideOf, list] of [['near', NEAR], ['far', FAR]]) {
+    list.forEach(([c, deg], i) => {
       const pd = paddle(c, deg);
-      const arm = (w) => [S, ik(S, w, 18, 18, 1), w];
-      const body = side({
-        shadow: false, pack: false, face: { mouth: deg === 44 ? 'puff' : 'smile', eyes: { dx: 3, dy: 1 } },
-        arms: { far: { pts: arm(pd.h1) }, near: { pts: arm(pd.h2), held: pd.shaft + `<g transform="translate(${f(pd.h1[0])} ${f(pd.h1[1])}) rotate(${f(deg + 90)}) scale(.92)">${handFist({ skin: BRYN_C.skin, skinShade: BRYN_C.skinShade })}</g>`, hand: [pd.h2[0], pd.h2[1], deg + 90] } },
-      });
-      strokes.push({ sideOf, body, low: pd.low, tip: toScene(pd.tip), deg });
-    }
+      const face = { mouth: i === 1 ? 'puff' : 'smile', eyes: { dx: 3, dy: 1 } };
+      // near stroke: the near hand holds low and carries the shaft; far stroke: the far hand holds low (behind her), the
+      // near hand holds high and carries the shaft
+      const arms = sideOf === 'near'
+        ? { far: { pts: arm(pd.hi) }, near: { pts: arm(pd.lo), held: pd.shaft + fistAt(pd.hi, deg, false), hand: [pd.lo[0], pd.lo[1], deg + 90] } }
+        : { far: { pts: arm(pd.lo), held: fistAt(pd.lo, deg, true) }, near: { pts: arm(pd.hi), held: pd.shaft, hand: [pd.hi[0], pd.hi[1], deg + 90] } };
+      strokes.push({ sideOf, body: side({ shadow: false, pack: false, face, arms }), low: pd.low, tip: toScene(pd.tip), i });
+    });
   }
-  // the lower blade on her FAR side goes behind the hull (drawn with her); on her NEAR side it is in front of the hull
+  // the far-side blade goes behind the hull, so it is drawn with her, before the hull
   b += stand(300, 336, 1, frames('row', strokes.map((st) => st.body + (st.sideOf === 'far' ? st.low : ''))));
   // the hull, its shadow on the water
   b += `<ellipse cx="310" cy="330" rx="150" ry="6" fill="${SHADOW}" opacity=".2"/>` + `<path d="M150 312C200 304 400 302 470 308C440 330 220 334 168 326Z" fill="#8A5A30"/><path d="M150 312C200 306 400 304 470 308C430 318 230 320 156 316Z" fill="#B07A45"/>` +
     `<ellipse cx="300" cy="312" rx="40" ry="5" fill="#5E3E22"/><path d="M180 316H440" stroke="#C99A62" stroke-width="2"/>`;
-  // her near-side blade over the hull, then the water over the hull's lower edge and every blade under it, so they sit in it
+  // her near-side blade in front of the hull; then the water, solid, over the hull's lower edge and every blade under the
+  // waterline, so nothing seems to pass through the boat
   const splash = ([x, y]) => `<g fill="#FFFFFF"><circle cx="${f(x)}" cy="${f(y)}" r="3"/><circle cx="${f(x + 8)}" cy="${f(y - 6)}" r="2.2"/><circle cx="${f(x - 7)}" cy="${f(y - 5)}" r="2"/></g>`;
   b += frames('row', strokes.map((st) => (st.sideOf === 'near' ? `<g transform="translate(300 336) translate(-100 -207)">${st.low}</g>` : '')));
-  b += `<path d="M120 322C200 318 300 317 420 318C440 318 470 320 500 322V360H120Z" fill="${P.water}" opacity=".82"/><path d="M148 322C220 318 380 317 476 322" stroke="${P.ripple}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  b += frames('row', strokes.map((st, i) => (i % 3 === 0 ? splash([st.tip[0] - 4, st.sideOf === 'near' ? 322 : 306]) : '')));
+  b += `<path d="M120 322C200 318 300 317 420 318C440 318 470 320 500 322V360H120Z" fill="${P.water}"/>` +
+    `<path d="M148 322C220 318 380 317 476 322M190 340h30M330 350h40M420 336h24" stroke="${P.ripple}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  b += frames('row', strokes.map((st) => (st.i === 0 ? splash([st.tip[0] - 4, st.sideOf === 'near' ? 322 : 306]) : '')));
   return scene('idle-kayak', 'Bryn paddling her wooden kayak down the stream in profile, a heron fishing on the far bank and a fish that jumps once', b);
 }
 
@@ -511,21 +517,25 @@ export function filing() {
   return scene('filing', 'Bryn kneeling on the trail, laying a new stone in the line of stones, a painted trail marker on a rock beside it', b);
 }
 
-/** consulting: standing at a cairn of old stones, the top one lifted off to read the mark on it. */
+/** consulting: standing at a cairn of old stones, one hand on it, the top stone held up by her face to read its mark. */
 export function consulting() {
   const P = DAY;
   let b = valley(P);
   b += trailBand(300, 360, P) + blazes('M0 336H640');
   b += stonePath([[70, 330, 0.9, true], [150, 334, 0.95], [520, 330, 0.9], [590, 334, 0.95, true]]);
-  // the cairn beside her, its top stone gone (it is in her hands)
-  b += `<ellipse cx="420" cy="340" rx="44" ry="6" fill="${SHADOW}" opacity=".2"/>` +
-    at(420, 326, 0, 1, stone(40, 15, '#BDB8AA', '#A29D8E')) + at(416, 302, 0, 1, stone(31, 12)) + at(422, 282, 0, 1, stone(23, 10, '#BDB8AA', '#A29D8E'));
-  const held = (r) => at(100, 140, r, 1, stone(21, 11) + `<rect x="-7" y="-6" width="14" height="8" rx="1.4" fill="#FBF8EF"/><rect x="-7" y="-3.4" width="14" height="3" fill="${RED}"/>`);
-  const check = (r, eyes, brows) => figure(BRYN, { tilt: 2, face: { eyes, brows, mouth: 'focus' }, part: 'body' }) +
-    held(r) +
-    figure(BRYN, { part: 'arms', arms: [{ pts: [SL, [64, 156], [78, 146]], hand: 'fist', at: [80, 143, -90 + r, 0.88] }, { pts: [SR, [136, 156], [122, 146]], hand: 'fist', at: [120, 143, 90 + r, 0.88] }] });
-  b += stand(300, 344, 1, frames('check', [check(0, { dy: 5, lid: 0.3 }, 'focus'), check(-14, { dx: -2, dy: 5, lid: 0.28 }, 'up')]));
-  return scene('consulting', 'Bryn standing at a cairn of old stones on the trail, the top stone lifted off in her hands so she can read the painted mark on it before you decide again', b);
+  // the cairn at her side, its top stone gone (it is in her hand)
+  b += `<ellipse cx="364" cy="340" rx="44" ry="6" fill="${SHADOW}" opacity=".2"/>` +
+    at(364, 326, 0, 1, stone(38, 14, '#BDB8AA', '#A29D8E')) + at(360, 306, 0, 1, stone(28, 11)) + at(365, 289, 0, 1, stone(19, 9, '#BDB8AA', '#A29D8E'));
+  const old = stone(13, 8) + `<rect x="-5" y="-4" width="10" height="6" rx="1.2" fill="#FBF8EF"/><rect x="-5" y="-2.4" width="10" height="2.4" fill="${RED}"/>`;
+  const read = (r, eyes, brows, tilt) => figure(BRYN, {
+    tilt, face: { eyes, brows, mouth: 'focus' },
+    arms: [
+      { pts: [SL, [60, 142], [64, 116]], held: at(64, 104, r, 1, old), hand: 'fist', at: [65, 113, r, 0.92] },
+      { pts: [SR, [140, 144], [148, 150]], hand: 'open', at: [151, 152, 100, 1] },
+    ],
+  });
+  b += stand(300, 344, 1, frames('check', [read(0, { dx: -5, dy: -1, lid: 0.2 }, 'focus', -4), read(-18, { dx: -6, dy: 0, lid: 0.16 }, 'up', -7)]));
+  return scene('consulting', 'Bryn standing at a cairn of old stones on the trail, one hand on it, holding its top stone up by her face to read the painted mark on it before you decide again', b);
 }
 
 export const SCENES = {
