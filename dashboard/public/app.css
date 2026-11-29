@@ -61,11 +61,15 @@ section { scroll-margin-top: var(--space-4); }
 
 /* ------------------------------------------------------------------ the trailhead */
 
-/* Phone: scene, Bryn's words, the trail map, the form. From 60em: the scene with the trail map under it on
-   the left; her words and the form in one column on the right. */
+/* Her office, on the model every WilsonWorks agent shares (Louise's, Sadie's, Aaron's): one framed room with the
+   scene large on the left and its status strip (the trail map) under it, her words and the way to bring her a question
+   in the right-hand column, and her collection (the stone path, the trail markers) below the room.
+   Phone: scene, her words, the trail map, the form, one column. */
 .trailhead {
-  display: grid; gap: var(--grid-gap); grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: var(--space-2);
+  display: grid; gap: var(--grid-gap); grid-template-columns: minmax(0, 1fr); align-items: start;
   grid-template-areas: "scene" "desk" "trail" "ask";
+  margin-top: var(--space-2); padding: var(--space-4); background: var(--color-panel);
+  border: 1px solid var(--color-line); border-radius: var(--radius-4);
 }
 .scene-card { grid-area: scene; }
 .trail-wrap { grid-area: trail; }
@@ -73,10 +77,7 @@ section { scroll-margin-top: var(--space-4); }
 .desk { grid-area: desk; }
 .ask { grid-area: ask; }
 @media (min-width: 60em) {
-  .trailhead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "scene desk" "trail desk" "ask ask"; grid-template-rows: auto 1fr auto; }
-  .ask { margin-top: var(--space-3); }
-  .trailhead .ask-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .ask-actions { grid-column: 1 / -1; }
+  .trailhead { padding: var(--space-5); grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "scene desk" "trail ask"; grid-template-rows: auto 1fr; }
 }
 
 .scene-card {
@@ -121,7 +122,7 @@ section { scroll-margin-top: var(--space-4); }
 .link-btn:hover { color: var(--color-link-hover); }
 
 /* The trail map: the planned stops, the one we are at lit in trail red. */
-.trail { display: flex; flex-direction: column; gap: var(--space-2); position: relative; }
+.trail { display: flex; flex-direction: column; gap: var(--space-2); position: relative; isolation: isolate; }  /* its dashes sit behind the stops, above the room */
 .stop { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-ink-muted); }
 .stop-dot {
   flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--color-page);
@@ -134,7 +135,7 @@ section { scroll-margin-top: var(--space-4); }
 .trail-wrap.is-resting .stop { color: var(--color-ink-muted); }
 @media (min-width: 40em) {
   .trail { flex-direction: row; flex-wrap: wrap; gap: var(--space-3) 0; }
-  .stop { flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); flex: 1 1 0; min-width: 4.5rem; position: relative; }
+  .stop { flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); flex: 1 1 0; min-width: 4.5rem; position: relative; padding-inline: var(--space-1); }
   .stop::before {
     content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: var(--color-line-strong);
     background: repeating-linear-gradient(90deg, var(--color-line-strong) 0 6px, transparent 6px 11px); z-index: -1;
