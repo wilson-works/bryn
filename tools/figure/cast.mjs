@@ -78,7 +78,7 @@ export const SR = [123, 127];
 function face(who, o = {}) {
   const C = who.C;
   const male = !!who.male;
-  const lid = o.eyes?.lid ?? who.lid ?? 0.22;
+  const lid = male ? 0 : (o.eyes?.lid ?? who.lid ?? 0.22);
   const ex = who.eyeX || 24;
   const ey = who.eyeY || 82;
   const sc = who.eyeScale || 0.92;
@@ -94,9 +94,9 @@ function face(who, o = {}) {
   out += `<ellipse cx="100.8" cy="${ny + 0.8}" rx="${who.noseRx || 4.8}" ry="3.7" fill="${C.skinShade}" opacity=".5"/><ellipse cx="100" cy="${ny}" rx="${who.noseRx || 4.8}" ry="3.7" fill="${C.nose}"/>`;
   // lines that make a face grown: smile lines, and for the rangers a crease under each eye and at its outer corner
   const my = ey + 24;
-  out += S(`M${100 - 16} ${my - 6}Q${100 - 19} ${my - 2} ${100 - 17} ${my + 2}M${100 + 16} ${my - 6}Q${100 + 19} ${my - 2} ${100 + 17} ${my + 2}`, C.skinShade, 1.2, ' opacity=".38"');
+  out += S(`M${100 - 16} ${my - 6}Q${100 - 19} ${my - 2} ${100 - 17} ${my + 2}M${100 + 16} ${my - 6}Q${100 + 19} ${my - 2} ${100 + 17} ${my + 2}`, C.skinShade, who.older ? 1.5 : 1.2, ` opacity="${who.older ? '.55' : '.38'}"`);
   if (who.older) {
-    out += S(`M${100 - ex - 9} ${ey + 12}Q${100 - ex} ${ey + 15} ${100 - ex + 9} ${ey + 12}M${100 + ex - 9} ${ey + 12}Q${100 + ex} ${ey + 15} ${100 + ex + 9} ${ey + 12}`, C.skinShade, 1.1, ' opacity=".45"');
+    out += S(`M${100 - ex - 9} ${ey + 12}Q${100 - ex} ${ey + 15} ${100 - ex + 9} ${ey + 12}M${100 + ex - 9} ${ey + 12}Q${100 + ex} ${ey + 15} ${100 + ex + 9} ${ey + 12}`, C.skinShade, 1.3, ' opacity=".6"');
   }
   out += E(100 - ex) + E(100 + ex);
   // brows: straight and full on a grown face
@@ -128,38 +128,39 @@ function face(who, o = {}) {
 
 /* ------------------------------------------------------------------ hats and hair */
 
-/** Bryn's felt hat: a pinched crown, a moss band, a wide brim that throws a little shade on her brow. */
+/** Bryn's felt hat: a crown as wide as her head, pinched on top, a moss band, a wide brim that shades her brow. */
 function feltHat(C) {
-  return `<ellipse cx="100" cy="52" rx="50" ry="7" fill="${C.skinShade}" opacity=".32"/>` +
-    P('M64 42C63 26 70 10 100 8C130 10 137 26 136 42Z', C.felt) +
-    P('M114 10C128 14 136 26 136 42H118C122 30 120 18 114 10Z', C.feltShade) +
-    S('M100 10Q97 20 100 30', C.feltDeep, 2.4, ' opacity=".7"') +
-    P('M64 33H136V42H64Z', C.band) + P('M120 33H136V42H120Z', '#4A5640') +
-    `<ellipse cx="100" cy="45" rx="76" ry="11.5" fill="${C.feltShade}"/>` +
-    P('M24 44C34 37 64 34 100 34C136 34 166 37 176 44C166 41 136 39 100 39C64 39 34 41 24 44Z', C.felt) +
-    `<ellipse cx="100" cy="42.4" rx="75" ry="9" fill="${C.felt}"/>` +
-    P('M128 35C152 37 170 40 175 44C166 48 150 51 132 52C140 48 138 40 128 35Z', C.feltShade);
+  return `<ellipse cx="100" cy="60" rx="52" ry="6" fill="${C.skinShade}" opacity=".32"/>` +
+    P('M46 52C44 28 62 6 100 5C138 6 156 28 154 52Z', C.felt) +
+    P('M118 7C140 13 156 30 154 52H132C136 34 132 18 118 7Z', C.feltShade) +
+    S('M100 7Q96 20 100 33', C.feltDeep, 2.6, ' opacity=".7"') +
+    P('M45.6 41H154.4L154 52H46Z', C.band) + P('M132 41H154.4L154 52H132Z', '#4A5640') +
+    `<ellipse cx="100" cy="54.5" rx="82" ry="11" fill="${C.feltShade}"/>` +
+    `<ellipse cx="100" cy="52" rx="81" ry="8.6" fill="${C.felt}"/>` +
+    P('M140 45C162 47 178 50 181 53C172 57 156 60 138 61C146 56 146 49 140 45Z', C.feltShade);
 }
 
-/** The rangers' campaign hat: a flat brim, a peaked crown pinched in four, a gold cord with a bead in their colour. */
+/** The rangers' campaign hat: a flat brim, a peaked crown as wide as the head and pinched in four, a gold cord with a
+ *  bead in their colour. */
 function campaignHat(c, cord, bead) {
-  return `<ellipse cx="100" cy="51" rx="48" ry="6.5" fill="${c.skinShade}" opacity=".3"/>` +
-    P('M68 42L82 12Q100 4 118 12L132 42Z', c.hat) +
-    P('M106 8Q114 9 118 12L132 42H114C116 30 112 18 106 8Z', c.hatShade) +
-    S('M90 12L94 30M110 12L106 30', c.hatDeep, 2, ' opacity=".55"') +
-    P('M68 36H132L133 42H67Z', cord) +
-    `<circle cx="88" cy="39" r="3.2" fill="${bead}"/>` +
-    `<ellipse cx="100" cy="44.5" rx="70" ry="9.5" fill="${c.hatShade}"/><ellipse cx="100" cy="42" rx="69" ry="7.6" fill="${c.hat}"/>` +
-    P('M126 36C148 38 164 40 169 43C160 47 146 50 130 50C136 46 134 40 126 36Z', c.hatShade);
+  return `<ellipse cx="100" cy="59" rx="52" ry="6" fill="${c.skinShade}" opacity=".3"/>` +
+    P('M46 52C47 34 60 16 76 9Q100 0 124 9C140 16 153 34 154 52Z', c.hat) +
+    P('M110 3Q118 5 124 9C140 16 153 34 154 52H130C130 34 122 17 110 3Z', c.hatShade) +
+    S('M89 10L93 34M111 10L107 34', c.hatDeep, 2.2, ' opacity=".55"') +
+    P('M51 45H149L152 52H48Z', cord) +
+    `<circle cx="80" cy="48.5" r="3.4" fill="${bead}"/>` +
+    `<ellipse cx="100" cy="54.5" rx="76" ry="10" fill="${c.hatShade}"/><ellipse cx="100" cy="52" rx="75" ry="8" fill="${c.hat}"/>` +
+    P('M136 45C158 47 172 49 176 52C167 56 152 59 136 60C142 55 142 49 136 45Z', c.hatShade);
 }
 
-/** The Outsider's straw sun hat: no uniform hat, a soft round crown, a floppy brim, a band in their colour. */
+/** The Outsider's straw sun hat: no uniform hat, a soft round crown as wide as her head, a floppy brim, a band in
+ *  their colour. */
 function sunHat(c, band) {
-  return `<ellipse cx="100" cy="53" rx="48" ry="6.5" fill="${c.skinShade}" opacity=".3"/>` +
-    P('M66 44C64 24 78 12 100 12C122 12 136 24 134 44Z', '#E3CB8A') + P('M116 14C128 20 136 30 134 44H120C122 32 120 22 116 14Z', '#C4A866') +
-    P('M66 34H134V43H66Z', band) +
-    P('M22 48C30 40 62 36 100 36C138 36 170 40 178 48C172 56 150 52 138 56C120 52 80 52 62 56C50 52 28 56 22 48Z', '#C4A866') +
-    P('M24 46C32 40 62 37 100 37C138 37 168 40 176 46C168 50 140 48 100 48C60 48 32 50 24 46Z', '#E3CB8A');
+  return `<ellipse cx="100" cy="61" rx="52" ry="6" fill="${c.skinShade}" opacity=".3"/>` +
+    P('M46 54C44 28 68 10 100 10C132 10 156 28 154 54Z', '#E3CB8A') + P('M122 13C142 20 156 34 154 54H134C136 38 132 24 122 13Z', '#C4A866') +
+    P('M45.6 43H154.4L154 53H46Z', band) +
+    P('M16 57C26 48 60 44 100 44C140 44 174 48 184 57C178 66 154 61 140 66C120 61 80 61 60 66C46 61 22 66 16 57Z', '#C4A866') +
+    P('M18 55C28 48 60 45 100 45C140 45 172 48 182 55C172 60 142 57 100 57C58 57 28 60 18 55Z', '#E3CB8A');
 }
 
 /** Bryn's hair: the bob of hair that frames her face under the hat, a side-swept fringe, silver at one temple. */
@@ -183,18 +184,18 @@ function brynHairFront(C) {
 
 /** Her braid: over her right shoulder (our left), plaited, tied in ochre. */
 function braid(C) {
-  const pts = [[56, 100], [52, 116], [58, 130], [64, 146], [68, 158], [70, 164], [71, 170]];
+  const pts = [[56, 100], [53, 112], [57, 122], [62, 132], [66, 140], [68, 144], [69, 148]];
   const w = (t) => 13 - t * 4;
   let out = `<path d="${lock(pts, w, { n: 24 })}" fill="${C.hair}"/>`;
   const c = chain(pts, 12);
-  for (let i = 1; i < 11; i++) {
+  for (let i = 1; i < 10; i++) {
     const [x, y] = c[i];
     const s = 5.4 - i * 0.18;
     out += S(`M${f(x - s)} ${f(y - 3)}Q${f(x)} ${f(y + 1.6)} ${f(x + s)} ${f(y - 3)}`, i % 2 ? C.hairShade : C.hairDark, 1.3, ' opacity=".75"');
   }
-  out += S('M53 108C56 124 62 140 68 156', C.hairLight, 1.1, ' opacity=".6"');
-  out += `<g transform="rotate(-14 71 171)"><rect x="64" y="167" width="14" height="6.5" rx="3" fill="${C.tieShade}"/><rect x="64" y="166.4" width="13" height="5.4" rx="2.7" fill="${C.tie}"/></g>`;
-  out += `<path d="${lock([[71, 172], [72, 177], [73, 181], [75, 185]], (t) => 8 - t * 7, { n: 8 })}" fill="${C.hair}"/>`;
+  out += S('M54 108C56 118 60 128 65 138', C.hairLight, 1.1, ' opacity=".6"');
+  out += `<g transform="rotate(-14 69 149)"><rect x="62" y="145" width="14" height="6.5" rx="3" fill="${C.tieShade}"/><rect x="62" y="144.4" width="13" height="5.4" rx="2.7" fill="${C.tie}"/></g>`;
+  out += `<path d="${lock([[69, 150], [70, 155], [71, 159], [73, 163]], (t) => 8 - t * 7, { n: 8 })}" fill="${C.hair}"/>`;
   return out;
 }
 
@@ -202,16 +203,22 @@ function braid(C) {
 function rangerHair(look) {
   const H = look.hairC;
   if (look.hair === 'curls') {
-    const curl = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-    const side = [[52, 54, 6], [46, 60, 6], [49, 68, 6], [44, 74, 5.6], [48, 82, 5.6], [44, 88, 5], [50, 94, 5]].map(([x, y, r], i) => curl(x, y, r, i % 2 ? H.shade : H.base)).join('') +
-      [[46, 58], [44, 72], [47, 86], [52, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${H.light}" opacity=".8"/>`).join('');
+    // one soft mass with a scalloped edge, and a few curl strokes in it
+    const side = P('M58 54C50 52 42 56 43 63C38 66 38 73 42 76C37 80 38 87 43 89C40 94 43 100 49 100C53 104 59 102 60 97C58 84 57 68 60 56Z', H.base) +
+      S('M47 64q4 -3 6 1M45 77q4 -3 6 1M47 90q4 -3 6 1', H.shade, 1.4, ' opacity=".8"') + S('M50 58q3 -2 5 1', H.light, 1.2, ' opacity=".7"');
     const back = P('M40 56C36 78 40 98 52 108H148C160 98 164 78 160 56Z', H.shade);
-    return { back, front: side + mirrorX(side) + S('M44 64q3 4 0 8M156 64q-3 4 0 8', H.light, 1.2, ' opacity=".8"') };
+    return { back, front: side + mirrorX(side) };
   }
   if (look.hair === 'bob') {
     const back = P('M42 52C38 76 40 100 52 110H148C160 100 162 76 158 52Z', H.shade);
     const side = P('M47 48C44 66 45 88 50 104C55 106 60 102 60 96C58 84 58 68 62 52Z', H.base);
     return { back, front: side + mirrorX(side) + S('M52 60C50 74 51 88 54 98', H.light, 1.1, ' opacity=".8"') + S('M148 60C150 74 149 88 146 98', H.shade, 1.1, ' opacity=".7"') };
+  }
+  if (look.hair === 'swept') {
+    // swept back from the temples and tucked behind the ears: a silver wave at each side, fuller at the nape
+    const back = P('M44 56C42 74 44 92 50 102H150C156 92 158 74 156 56Z', H.shade);
+    const side = P('M48 50C45 60 45 70 47 78C50 76 52 70 54 64C56 58 60 54 66 52Z', H.base);
+    return { back, front: side + mirrorX(side) + S('M50 56Q51 64 49 72', H.light, 1.1, ' opacity=".8"') };
   }
   // short: a trim at the temples and over the ears
   const side = P('M48 48C46 58 46 70 48 80C52 82 56 78 57 72C56 64 57 56 60 50Z', H.base);
@@ -295,7 +302,7 @@ function rangerLook(role, o) {
   const jacket = o.jacket; // the Outsider wears a jacket, not the uniform shirt
   return {
     key: role, role, C, older: true, male: !!o.male, lid: o.male ? 0.2 : 0.18, eyeY: 83, blushOpacity: 0.1,
-    hair: o.hair, hairC: o.hairC, beard: o.beard, moustache: o.moustache, glasses: o.glasses, browW: o.male ? 4.6 : 3.8,
+    hair: o.hair, hairC: o.hairC, studs: o.studs, beard: o.beard, moustache: o.moustache, glasses: o.glasses, browW: o.male ? 4.6 : 3.8,
     own: r, jacket,
     sleeve: jacket
       ? { upper: r.base, upperShade: r.shade, fore: r.base, foreShade: r.shade, w: 11.5 }
@@ -314,8 +321,8 @@ export const RANGERS = {
   expansionist: rangerLook('expansionist', { male: true, skin: ['#8A5A3B', '#653E27', '#77492E'], iris: '#3E2A1C', hair: 'short', hairC: tone3('#ECE9E3', '#C4BFB6', '#FFFFFF'), beard: true }),
   // The Outsider: a woman with salt-and-pepper curls under a straw sun hat, medium brown skin; a sand jacket, not the uniform
   outsider: rangerLook('outsider', { skin: ['#B67B52', '#8E5A36', '#A26A42'], iris: '#3E2A1C', hair: 'curls', hairC: tone3('#8E8A84', '#5E5A55', '#C8C4BC'), sunHat: true, jacket: true }),
-  // The Executor: a woman with short silver hair, fair ruddy skin; moss vest and a pack
-  executor: rangerLook('executor', { skin: ['#F0C2A2', '#C99070', '#E0A888'], iris: '#5E7A48', hair: 'short', hairC: tone3('#DAD6CE', '#AEA89E', '#F6F4F0') }),
+  // The Executor: a woman with silver hair swept back behind her ears, warm tan skin, gold studs; moss vest and a pack
+  executor: rangerLook('executor', { skin: ['#C98F63', '#9C653F', '#B67C52'], iris: '#3E2A1C', hair: 'swept', hairC: tone3('#DCD8D0', '#A9A398', '#F6F4F0'), studs: true }),
 };
 
 /** In the anonymous review every ranger wears the same grey-blue, hat to boots, with no gold and no colour of their own. */
@@ -364,9 +371,11 @@ function badge(x, y) {
 /* ------------------------------------------------------------------ props held or worn */
 
 /** Bryn's walking pole, standing in her fist at (x, y), its foot on the ground at about y 206. */
-export function pole(x, yTop = 70, yFoot = 205) {
+export function pole(x, yTop = 70, yFoot = 205, gripY = null) {
+  const gy = gripY ?? yTop + 6;
   return `<rect x="${x - 2.6}" y="${yTop}" width="5.2" height="${yFoot - yTop}" rx="2.4" fill="#6B5236"/><rect x="${x + 0.6}" y="${yTop}" width="2" height="${yFoot - yTop}" rx="1" fill="#4E3B26"/>` +
-    `<rect x="${x - 3.6}" y="${yTop - 2}" width="7.2" height="16" rx="3" fill="${BRYN_C.zip}"/><rect x="${x + 0.8}" y="${yTop - 2}" width="2.8" height="16" rx="1.4" fill="${BRYN_C.tieShade}"/>` +
+    `<ellipse cx="${x}" cy="${yTop + 1}" rx="3.4" ry="2.4" fill="#8A6A45"/>` +
+    `<rect x="${x - 3.6}" y="${gy - 8}" width="7.2" height="16" rx="3" fill="${BRYN_C.zip}"/><rect x="${x + 0.8}" y="${gy - 8}" width="2.8" height="16" rx="1.4" fill="${BRYN_C.tieShade}"/>` +
     `<rect x="${x - 2}" y="${yFoot - 5}" width="4" height="6" rx="1.5" fill="#3E2E1E"/>`;
 }
 
@@ -390,9 +399,11 @@ function packStraps() {
 }
 
 function binoculars() {
-  return S('M86 114Q100 140 114 114', '#3E3024', 1.8) +
-    `<g transform="translate(100 140)"><rect x="-11" y="-6" width="9" height="14" rx="3" fill="#3E4A52"/><rect x="2" y="-6" width="9" height="14" rx="3" fill="#3E4A52"/>` +
-    `<rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#2E363E"/><rect x="-10" y="5" width="7" height="4" rx="1.5" fill="#55626C"/><rect x="3" y="5" width="7" height="4" rx="1.5" fill="#55626C"/></g>`;
+  const barrel = (x) => `<rect x="${x}" y="-10" width="11" height="20" rx="4" fill="#2E363E"/><rect x="${x}" y="-10" width="11" height="20" rx="4" fill="#3E4A52" transform="translate(-.8 -.8)"/>` +
+    `<rect x="${x + 1}" y="-13" width="7.4" height="5" rx="2" fill="#55626C"/>` +
+    `<ellipse cx="${x + 5.2}" cy="9" rx="4.4" ry="2.4" fill="#1E262C"/><ellipse cx="${x + 4.2}" cy="8.4" rx="1.6" ry=".8" fill="#A9C4D4"/>`;
+  return S('M84 113Q90 134 92 141M116 113Q110 134 108 141', '#3E3024', 2) +
+    `<g transform="translate(100 150)">${barrel(-13)}${barrel(2.4)}<rect x="-3" y="-6" width="6.4" height="8" rx="2" fill="#2E363E"/></g>`;
 }
 
 /** A sheet held up, its blank back toward us. Local centre (0, 0). */
@@ -470,7 +481,8 @@ export function figure(who, pose = {}) {
   const facePart = pose.faceFrames ? pose.faceFrames : faceSvg;
   const headSvg = headBack + `<path d="${HEAD}" fill="${C.skin}"/><path d="${HEAD_SHADE}" fill="${C.skinShade}" opacity=".5"/>` +
     // ears, peeking under the hair
-    (who.hair === 'short' ? `<ellipse cx="47" cy="86" rx="5" ry="8" fill="${C.skinShade}"/><ellipse cx="153" cy="86" rx="5" ry="8" fill="${C.skinShade}"/>` : '') +
+    (who.hair === 'short' || who.hair === 'swept' ? `<ellipse cx="47" cy="86" rx="5" ry="8" fill="${C.skinShade}"/><ellipse cx="153" cy="86" rx="5" ry="8" fill="${C.skinShade}"/>` : '') +
+    (who.studs ? `<circle cx="47" cy="95" r="2.4" fill="${GOLD.base}"/><circle cx="153" cy="95" r="2.4" fill="${GOLD.base}"/>` : '') +
     facePart + head;
 
   const arms = (pose.arms || []).map((a) => {
@@ -588,9 +600,9 @@ export function side(pose = {}) {
     eyeSvg + S('M114 62Q126 57 139 62', C.brow, 3.8) + mouth +
     P('M118 48C126 56 138 58 150 54L150 46H114Z', C.hair) +
     // the hat in profile: crown, band, brim
-    `<ellipse cx="102" cy="52" rx="50" ry="6" fill="${C.skinShade}" opacity=".3"/>` +
-    P('M66 42C65 26 72 11 100 9C128 11 135 26 134 42Z', C.felt) + P('M116 11C128 15 135 27 134 42H120C124 30 122 19 116 11Z', C.feltShade) +
-    P('M66 33H134V42H66Z', C.band) + `<ellipse cx="102" cy="44" rx="80" ry="7.5" fill="${C.feltShade}"/><ellipse cx="102" cy="42.4" rx="79" ry="5.6" fill="${C.felt}"/>`;
+    `<ellipse cx="104" cy="60" rx="52" ry="6" fill="${C.skinShade}" opacity=".3"/>` +
+    P('M46 52C44 28 62 6 100 5C138 6 156 28 154 52Z', C.felt) + P('M118 7C140 13 156 30 154 52H132C136 34 132 18 118 7Z', C.feltShade) +
+    P('M45.6 41H154.4L154 52H46Z', C.band) + `<ellipse cx="104" cy="54" rx="86" ry="7.5" fill="${C.feltShade}"/><ellipse cx="104" cy="52.4" rx="85" ry="5.6" fill="${C.felt}"/>`;
   up += g(pose.tilt ? `rotate(${pose.tilt} 104 118)` : '', head);
   // near arm, in front of the body
   if (near) up += limb(near.pts, sleeve) + (near.held || '') + (near.hand ? fist(...near.hand) : '') + (near.heldOver || '');

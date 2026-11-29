@@ -107,7 +107,7 @@ const SCENE_RULES = (svg, name) => {
 test('the three vignette scenes keep the scene contract and move', () => {
   const hooks = {
     idle: ['anim-rock-a', 'anim-rock-b', 'anim-rock-c', 'anim-steam-a', 'anim-perch-a', 'anim-sway-a', 'anim-fly', 'anim-flap-a'],
-    'idle-trail': ['anim-walk-a', 'anim-walk-b', 'anim-walk-c', 'anim-walk-d', 'anim-drift-near', 'anim-drift-mid', 'anim-fly'],
+    'idle-trail': ['anim-walk-a', 'anim-walk-b', 'anim-walk-c', 'anim-walk-d', 'anim-walk-e', 'anim-walk-f', 'anim-walk-g', 'anim-walk-h', 'anim-drift-near', 'anim-drift-mid', 'anim-fly'],
     'idle-kayak': ['anim-row-a', 'anim-row-b', 'anim-row-c', 'anim-row-d', 'anim-row-e', 'anim-row-f', 'anim-drift-water', 'anim-heron-a', 'anim-leap-a'],
   };
   for (const v of V.VIGNETTES) {
@@ -224,13 +224,13 @@ test('the frames in each scene match the table: the first is the still, the rest
 });
 
 test('the ground moves in step with her feet: a step of ground per frame of the walk, and the water a beat a step', () => {
-  const walk = tokenSeconds('loop-walk') / 4;
+  const walk = tokenSeconds('loop-walk') / 8;
   assert.ok(Math.abs(walk - BEAT) < 1e-9);
-  assert.ok(Math.abs(tokenSeconds('drift-near') / 45 - walk) < 1e-9, '45 steps of 15 px at one step per frame');
-  assert.ok(Math.abs(tokenSeconds('drift-mid') / 135 - walk) < 1e-9);
+  assert.ok(Math.abs(tokenSeconds('drift-near') / 90 - walk) < 1e-9, '90 steps of 7.5 px at one step per frame');
+  assert.ok(Math.abs(tokenSeconds('drift-mid') / 270 - walk) < 1e-9);
   assert.ok(Math.abs(tokenSeconds('drift-water') / 16 - BEAT) < 1e-9);
-  assert.match(css, /anim-drift-near \{ animation: drift-near var\(--drift-near\) steps\(45\) infinite; \}/);
-  assert.match(css, /@keyframes drift-near \{ to \{ transform: translateX\(-675px\); \} \}/, '45 steps of 15 px');
+  assert.match(css, /anim-drift-near \{ animation: drift-near var\(--drift-near\) steps\(90\) infinite; \}/);
+  assert.match(css, /@keyframes drift-near \{ to \{ transform: translateX\(-675px\); \} \}/, '90 steps of 7.5 px');
   assert.ok(Math.abs(tokenSeconds('loop-row') / 6 - BEAT) < 1e-9, 'six frames of paddling at a beat each');
 });
 

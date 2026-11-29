@@ -117,6 +117,12 @@ function stonePath(list) {
   return list.map(([x, y, s, painted]) => `<g transform="translate(${x} ${y}) scale(${s})">${stone(14, 8)}${painted ? `<rect x="-5" y="-4" width="10" height="3" rx="1" fill="${RED}"/>` : ''}</g>`).join('');
 }
 
+/** A ranger's radio, held upright in a fist: local (0, 0) is the middle of the body. */
+function walkie() {
+  return `<rect x="1.4" y="-21" width="2.6" height="10" rx="1.2" fill="#2E363E"/><rect x="-6.6" y="-13.4" width="13.4" height="25" rx="3.4" fill="#2E363E"/>` +
+    `<rect x="-6" y="-14" width="12.6" height="24" rx="3.2" fill="#3E4A52"/><rect x="-4" y="-11" width="8.4" height="6" rx="1.2" fill="#8FB0A0"/>`;
+}
+
 /* ------------------------------------------------------------------ face sets */
 
 /** A standing figure's life, as small face drawings swapped over a still body: rest, a smile, rest, a blink. */
@@ -129,10 +135,10 @@ export function idle() {
   const P = DAY;
   let b = valley(P, { pines: [[60, 214, 0.8], [84, 218, 0.62], [560, 208, 0.66], [590, 212, 0.8]] });
   b += trailBand(326, 360, P) + blazes('M0 344H640');
-  b += signpost(498, 336, { h: 150, card: 'written' });
+  b += signpost(498, 336, { h: 250, card: 'written' });
   b += farBird(150, 104, 'phase-2');
   // the songbird: lands on the post top, stays, leaves
-  const bird = (wing) => `<g transform="translate(498 180)"><ellipse cx="0" cy="0" rx="9" ry="6.4" fill="#8A6A45"/><circle cx="7" cy="-5" r="5" fill="#8A6A45"/><path d="M11 -5l5 1.4l-5 1.4Z" fill="#E0A643"/><circle cx="8.4" cy="-6" r="1.2" fill="#2A1D14"/>` +
+  const bird = (wing) => `<g transform="translate(498 76)"><ellipse cx="0" cy="0" rx="9" ry="6.4" fill="#8A6A45"/><circle cx="7" cy="-5" r="5" fill="#8A6A45"/><path d="M11 -5l5 1.4l-5 1.4Z" fill="#E0A643"/><circle cx="8.4" cy="-6" r="1.2" fill="#2A1D14"/>` +
     `<ellipse cx="2" cy="2" rx="6" ry="3.4" fill="#E9C9A0"/>${wing}<path d="M-8 0l-7 -3l1 5Z" fill="#6B5236"/></g>`;
   b += frames('perch', [bird(`<path d="M-4 -2Q0 -6 4 -1" fill="#6B5236"/>`), bird(`<path d="M-4 -2Q-2 -12 4 -6Z" fill="#6B5236"/>`), bird(`<path d="M-4 -2Q-8 -12 2 -8Z" fill="#6B5236"/>`)], 'phase-4');
   // the rock
@@ -176,7 +182,7 @@ export function idleTrail() {
       `<g transform="translate(${k + 500} 248)">${frames('graze', [deer(false), deer(true)])}</g>`;
   }
   b += `<g class="anim-drift-mid"><g>${mid}</g></g>`;
-  // the near ground: her trail, stones, flowers and tufts, 45 steps of 15 px a loop
+  // the near ground: her trail, stones, flowers and tufts, 90 steps of 7.5 px a loop
   let near = trailBand(300, 360, P, 0, 2000) + blazes('M0 334H2000');
   for (const k of [0, 675, 1350]) {
     near += stonePath([[k + 60, 322, 0.8], [k + 260, 350, 0.9], [k + 470, 318, 0.7]]) +
@@ -184,22 +190,27 @@ export function idleTrail() {
       [[k + 210, 298], [k + 520, 296], [k + 640, 300]].map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M0 0V-12" stroke="${P.grass}" stroke-width="2"/><circle cx="0" cy="-14" r="4" fill="#F2E2A0"/><circle cx="0" cy="-14" r="1.6" fill="#E0A643"/></g>`).join('');
   }
   b += `<g class="anim-drift-near"><g>${near}</g></g>`;
-  // the walk: contact, passing, contact, passing, side on (the owner, 2026-10-07: walks are drawn, never slid)
-  const S = [100, 128], H = [100, 176];
+  // the walk, side on, eight whole drawings (the owner, 2026-10-07: walks are drawn, never slid). The ground moves 7.5 px
+  // a drawing; a planted foot moves back exactly 7.5 a drawing with it (115, 107.5, 100, 92.5), so it never slides,
+  // then swings forward through the air to land at 115 again. The near leg and arm are the lit ones.
+  const SH = [100, 128], H = [100, 176];
   const legTo = (foot) => [H, ik(H, foot, 16, 16, -1), foot];
-  const armTo = (w) => [S, ik(S, w, 18, 17, 1), w];
-  const pose = (nearFoot, farFoot, nearW, farW, bob) => side({
-    bob, face: { mouth: 'smile' },
-    legs: [legTo(nearFoot), legTo(farFoot)],
-    arms: { near: { pts: armTo(nearW), hand: [nearW[0] + 1, nearW[1] + 4, 96] }, far: { pts: armTo(farW), hand: [farW[0] + 1, farW[1] + 4, 96] } },
-  });
-  const walk = [
-    pose([120, 202, -12], [80, 201, 14], [86, 160], [116, 158], 1),
-    pose([101, 205, 0], [110, 192, -6], [97, 164], [104, 163], -2),
-    pose([80, 201, 14], [120, 202, -12], [116, 158], [86, 160], 1),
-    pose([110, 192, -6], [101, 205, 0], [104, 163], [97, 164], -2),
-  ];
-  b += stand(300, 322, 1, frames('walk', walk));
+  const armTo = (w) => [SH, ik(SH, w, 18, 17, 1), w];
+  const STANCE = [[115, 203, -10], [107.5, 204, 0], [100, 204, 0], [92.5, 203, 8]];
+  const SWING = [[85, 201, 16], [94, 195, 6], [104, 193, -4], [112, 198, -12]];
+  const foot = (k) => (k < 4 ? STANCE[k] : SWING[k - 4]);
+  const BOB = [1, 0, -2, 0, 1, 0, -2, 0];
+  const pose = (k) => {
+    const a = (Math.PI * k) / 4;
+    const nearW = [100 - 13 * Math.cos(a), 161 - Math.abs(Math.sin(a)) * 2];
+    const farW = [100 + 13 * Math.cos(a), 161 - Math.abs(Math.sin(a)) * 2];
+    return side({
+      bob: BOB[k], face: { mouth: 'smile' },
+      legs: [legTo(foot(k)), legTo(foot((k + 4) % 8))],
+      arms: { near: { pts: armTo(nearW), hand: [nearW[0] + 1, nearW[1] + 4, 96] }, far: { pts: armTo(farW), hand: [farW[0] + 1, farW[1] + 4, 96] } },
+    });
+  };
+  b += stand(300, 322, 1, frames('walk', [0, 1, 2, 3, 4, 5, 6, 7].map(pose)));
   return scene('idle-trail', 'Bryn walking her red-blazed trail in profile with her daypack, past stones and wildflowers, a deer grazing behind the bushes', b);
 }
 
@@ -224,35 +235,43 @@ export function idleKayak() {
   // the fish that leaps once a loop
   const fish = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="0" cy="0" rx="9" ry="4" fill="#8A9AA4"/><path d="M-8 0l-6 -5v10Z" fill="#8A9AA4"/><circle cx="5" cy="-1" r="1" fill="#2A1D14"/></g>`;
   b += frames('leap', [fish(470, 288, -40) + `<path d="M460 296q4 -5 8 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>`, fish(486, 276, 0), fish(502, 290, 40) + `<path d="M504 298q4 -5 8 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>`]);
-  // Bryn and her paddle: six whole drawings (catch, pull, level, then the other side)
+  // Bryn and her paddle: six whole drawings, a stroke on her near side (catch forward, pull back along the hull, lift
+  // out) and then the same on her far side. Her hands stay on the shaft and move back with it; the lower blade goes in
+  // ahead of her and comes out at her hip.
   const S = [100, 128];
-  const paddle = (c, deg, far) => {
+  const paddle = (c, deg) => {
     const r = (deg * Math.PI) / 180, ux = Math.cos(r), uy = Math.sin(r);
     const p = (t) => [c[0] + ux * t, c[1] + uy * t];
     const [a1, a2] = [p(-96), p(96)];
-    const blade = ([x, y], dark) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="14" ry="5.4" transform="rotate(${f(deg)} ${f(x)} ${f(y)})" fill="${dark ? '#8A5A30' : '#B07A45'}"/>`;
-    return { svg: `<path d="M${f(a1[0])} ${f(a1[1])}L${f(a2[0])} ${f(a2[1])}" stroke="${far ? '#6B5236' : '#8A6A45'}" stroke-width="4.4" stroke-linecap="round"/>` + blade(a1, far) + blade(a2, far), h1: p(-22), h2: p(24) };
+    const blade = ([x, y]) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="14" ry="5.4" transform="rotate(${f(deg)} ${f(x)} ${f(y)})" fill="#B07A45"/>` +
+      `<ellipse cx="${f(x + 1)}" cy="${f(y + 1.6)}" rx="10" ry="2.4" transform="rotate(${f(deg)} ${f(x)} ${f(y)})" fill="#8A5A30" opacity=".6"/>`;
+    return { shaft: `<path d="M${f(a1[0])} ${f(a1[1])}L${f(a2[0])} ${f(a2[1])}" stroke="#8A6A45" stroke-width="4.4" stroke-linecap="round"/>` + blade(a1), low: blade(a2), tip: a2, h1: p(-14), h2: p(14) };
   };
-  const stroke = (c, deg, far, splash) => {
-    const pd = paddle(c, deg, far);
-    const arm = (w) => [S, ik(S, w, 18, 18, 1), w];
-    return side({
-      shadow: false, pack: false, face: { mouth: deg === 0 ? 'smile' : 'puff', eyes: { dx: 3, dy: 1 } },
-      arms: { far: { pts: arm(pd.h1) }, near: { pts: arm(pd.h2), held: pd.svg + `<g transform="translate(${f(pd.h1[0])} ${f(pd.h1[1])}) rotate(${f(deg + 90)}) scale(.92)">${handFist({ skin: BRYN_C.skin, skinShade: BRYN_C.skinShade })}</g>`, hand: [pd.h2[0], pd.h2[1], deg + 90] } },
-    }) + (splash ? `<g fill="#FFFFFF"><circle cx="${f(splash[0])}" cy="${f(splash[1])}" r="3"/><circle cx="${f(splash[0] + 8)}" cy="${f(splash[1] - 6)}" r="2.2"/><circle cx="${f(splash[0] - 7)}" cy="${f(splash[1] - 5)}" r="2"/></g>` : '');
-  };
-  const row = [
-    stroke([124, 150], 34, false, [204, 196]),
-    stroke([110, 152], 26, false, null),
-    stroke([108, 138], 0, false, null),
-    stroke([124, 150], 34, true, [204, 196]),
-    stroke([110, 152], 26, true, null),
-    stroke([108, 138], 0, true, null),
-  ];
-  b += stand(300, 336, 1, frames('row', row));
-  // the hull over her lap, its shadow on the water
+  // [shaft middle, angle]: catch, pull, lift out
+  const STROKE = [[[118, 144], 36], [[106, 148], 44], [[94, 142], 28]];
+  const toScene = ([x, y]) => [300 + (x - 100), 336 + (y - 207)];
+  const strokes = [];
+  for (const sideOf of ['near', 'far']) {
+    for (const [c, deg] of STROKE) {
+      const pd = paddle(c, deg);
+      const arm = (w) => [S, ik(S, w, 18, 18, 1), w];
+      const body = side({
+        shadow: false, pack: false, face: { mouth: deg === 44 ? 'puff' : 'smile', eyes: { dx: 3, dy: 1 } },
+        arms: { far: { pts: arm(pd.h1) }, near: { pts: arm(pd.h2), held: pd.shaft + `<g transform="translate(${f(pd.h1[0])} ${f(pd.h1[1])}) rotate(${f(deg + 90)}) scale(.92)">${handFist({ skin: BRYN_C.skin, skinShade: BRYN_C.skinShade })}</g>`, hand: [pd.h2[0], pd.h2[1], deg + 90] } },
+      });
+      strokes.push({ sideOf, body, low: pd.low, tip: toScene(pd.tip), deg });
+    }
+  }
+  // the lower blade on her FAR side goes behind the hull (drawn with her); on her NEAR side it is in front of the hull
+  b += stand(300, 336, 1, frames('row', strokes.map((st) => st.body + (st.sideOf === 'far' ? st.low : ''))));
+  // the hull, its shadow on the water
   b += `<ellipse cx="310" cy="330" rx="150" ry="6" fill="${SHADOW}" opacity=".2"/>` + `<path d="M150 312C200 304 400 302 470 308C440 330 220 334 168 326Z" fill="#8A5A30"/><path d="M150 312C200 306 400 304 470 308C430 318 230 320 156 316Z" fill="#B07A45"/>` +
     `<ellipse cx="300" cy="312" rx="40" ry="5" fill="#5E3E22"/><path d="M180 316H440" stroke="#C99A62" stroke-width="2"/>`;
+  // her near-side blade over the hull, then the water over the hull's lower edge and every blade under it, so they sit in it
+  const splash = ([x, y]) => `<g fill="#FFFFFF"><circle cx="${f(x)}" cy="${f(y)}" r="3"/><circle cx="${f(x + 8)}" cy="${f(y - 6)}" r="2.2"/><circle cx="${f(x - 7)}" cy="${f(y - 5)}" r="2"/></g>`;
+  b += frames('row', strokes.map((st) => (st.sideOf === 'near' ? `<g transform="translate(300 336) translate(-100 -207)">${st.low}</g>` : '')));
+  b += `<path d="M120 322C200 318 300 317 420 318C440 318 470 320 500 322V360H120Z" fill="${P.water}" opacity=".82"/><path d="M148 322C220 318 380 317 476 322" stroke="${P.ripple}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  b += frames('row', strokes.map((st, i) => (i % 3 === 0 ? splash([st.tip[0] - 4, st.sideOf === 'near' ? 322 : 306]) : '')));
   return scene('idle-kayak', 'Bryn paddling her wooden kayak down the stream in profile, a heron fishing on the far bank and a fish that jumps once', b);
 }
 
@@ -261,7 +280,7 @@ export function framing() {
   const P = DAY;
   let b = valley(P);
   b += trailBand(326, 360, P) + blazes('M0 344H640');
-  b += signpost(430, 338, { h: 170, card: 'blank', boards: [[338 - 170 + 14, -1, '#E9DEC4', '#CDBF9E'], [338 - 170 + 40, 1, '#E9DEC4', '#CDBF9E']] });
+  b += signpost(430, 338, { h: 270, card: 'blank', boards: [[338 - 270 + 14, -1, '#E9DEC4', '#CDBF9E'], [338 - 270 + 40, 1, '#E9DEC4', '#CDBF9E']] });
   const pencil = `<path d="M0 -14L0 14" stroke="${RED}" stroke-width="3.4" stroke-linecap="round"/><path d="M0 -14L0 -8" stroke="#E0A643" stroke-width="3.4" stroke-linecap="round"/>`;
   const write = (px, py) => figure(BRYN, {
     tilt: -3, face: { eyes: { dx: 1, dy: 4.5, lid: 0.3 }, brows: 'focus', mouth: 'focus' },
@@ -326,9 +345,10 @@ function road(from, to, w0, w1, P, color) {
 /** A ranger in their council pose. */
 function rangerPose(key, faceSet = true) {
   const who = RANGERS[key];
-  const hang = { pts: [SL, [72, 150], [73, 164]], hand: 'fist', at: [73.4, 168, 96, 0.92] };
+  const radio = { pts: [SL, [64, 150], [76, 146]], held: at(78, 136, 0, 1, walkie()), hand: 'fist', at: [78, 143, 0, 1] };
+  const steady = { pts: [SL, [68, 152], [86, 154]], hand: 'fist', at: [89.5, 152, 0, 0.9] };
   const faces = (o) => (faceSet ? calmFaces(who, o) : faceOf(who, o));
-  if (key === 'contrarian') return figure(who, { tilt: -3, faceFrames: faces({ eyes: { dx: 3 }, brows: 'doubt', mouth: 'flat' }), arms: [hang, { pts: [SR, [146, 141], [164, 130]], hand: 'point', at: [170, 126, 62, 1] }] });
+  if (key === 'contrarian') return figure(who, { tilt: -3, faceFrames: faces({ eyes: { dx: 3 }, brows: 'doubt', mouth: 'flat' }), arms: [radio, { pts: [SR, [146, 141], [164, 130]], hand: 'point', at: [170, 126, 62, 1] }] });
   if (key === 'first-principles') {
     return figure(who, {
       legs: 'kneel', tilt: 4, faceFrames: faces({ eyes: { dx: 2, dy: 5 }, brows: 'focus', mouth: 'focus' }),
@@ -339,15 +359,15 @@ function rangerPose(key, faceSet = true) {
     const G = (x, y, mir) => `<g transform="translate(${x} ${y})${mir ? ' scale(-1 1)' : ''}">${gripBack(who.C)}</g>`;
     return figure(who, { faceFrames: faces({ mouth: 'grin', brows: 'up' }), arms: [{ pts: [SL, [58, 140], [42, 146]] }, { pts: [SR, [142, 140], [158, 146]] }], front: at(32, 148, 0, 1, mapBack(136, 46)) + G(36, 146, false) + G(164, 146, true) });
   }
-  if (key === 'outsider') return figure(who, { tilt: 3, faceFrames: faces({ mouth: 'grin', brows: 'up' }), arms: [hang, { pts: [SR, [151, 137], [164, 117]], hand: 'open', at: [168.5, 107.5, 18, 1.12] }] });
+  if (key === 'outsider') return figure(who, { tilt: 3, faceFrames: faces({ mouth: 'grin', brows: 'up' }), arms: [steady, { pts: [SR, [151, 137], [164, 117]], hand: 'open', at: [168.5, 107.5, 18, 1.12] }] });
   return figure(who, { legs: 'stride', tilt: -2, faceFrames: faces({ eyes: { dx: 3 }, mouth: 'smile' }), arms: [{ pts: [SL, [69, 152], [83, 147]], hand: 'fist', at: [86, 144, 0, 1] }, { pts: [SR, [131, 152], [117, 147]], hand: 'fist', at: [114, 144, 0, 1] }] });
 }
 
 const brynWithPole = (o = {}) => figure(BRYN, {
   tilt: o.tilt || 2, faceFrames: o.faceFrames, face: o.face,
   arms: [
-    { pts: [SL, [64, 146], [58, 160]], held: pole(57, 150, 205), hand: 'fist', at: [57.5, 163, 0, 1] },
-    o.arm || { pts: [SR, [130, 150], [128, 163]], hand: 'fist', at: [128.4, 167, 96, 0.92] },
+    { pts: [SL, [64, 146], [58, 160]], held: pole(57, 98, 205, 163), hand: 'fist', at: [57.5, 163, 0, 1] },
+    o.arm || { pts: [SR, [146, 140], [156, 120]], hand: 'open', at: [159, 111, 14, 1.05] },
   ],
 });
 
@@ -374,7 +394,7 @@ export function review() {
   const P = DAY;
   let b = valley(P);
   b += trailBand(300, 360, P) + blazes('M0 334H640', ANON.shade);
-  b += signpost(628, 296, { h: 120, boards: [[296 - 120 + 14, -1, '#E9DEC4', '#CDBF9E']] });
+  b += signpost(628, 296, { h: 210, boards: [[296 - 210 + 14, -1, '#E9DEC4', '#CDBF9E']] });
   const keys = ['contrarian', 'first-principles', 'expansionist', 'outsider', 'executor'];
   keys.forEach((k, i) => {
     const who = anonymous(RANGERS[k]);
@@ -393,7 +413,7 @@ export function review() {
 export function verdict() {
   const P = DUSK;
   let b = valley(P, { dusk: true, clouds: [[160, 70, 0.9], [380, 56, 0.7]], pines: [[40, 214, 0.8], [70, 218, 0.6], [440, 212, 0.7]] });
-  b += signpost(606, 330, { h: 160, boards: [[330 - 160 + 14, -1, '#B8AE96', '#8E846E'], [330 - 160 + 40, 1, RED, '#9E3221']] });
+  b += signpost(606, 330, { h: 240, boards: [[330 - 240 + 14, -1, '#B8AE96', '#8E846E'], [330 - 240 + 40, 1, RED, '#9E3221']] });
   // the glow of the fire on the ground: two flat rings, swapped
   b += frames('glow', [`<ellipse cx="276" cy="334" rx="170" ry="26" fill="#D99A6A" opacity=".28"/>`, `<ellipse cx="276" cy="334" rx="160" ry="24" fill="#D99A6A" opacity=".22"/>`]);
   b += `<rect x="40" y="290" width="410" height="20" rx="10" fill="#5A4030"/><rect x="40" y="290" width="410" height="8" rx="4" fill="#6E5038"/>`;
@@ -419,7 +439,7 @@ export function verdict() {
   b += frames('smoke', [`<path d="M276 270Q268 252 278 236Q288 220 278 204" fill="none" stroke="#7A7E92" stroke-width="5" stroke-linecap="round" opacity=".5"/>`,
     `<path d="M276 270Q286 252 276 236Q266 220 276 204" fill="none" stroke="#7A7E92" stroke-width="5" stroke-linecap="round" opacity=".5"/>`]);
   // Bryn gives the call
-  const talk = brynWithPole({ face: { mouth: 'talk', eyes: { dx: -3, dy: 2 } }, tilt: -2 });
+  const talk = brynWithPole({ face: { mouth: 'talk', eyes: { dx: -3, dy: 2 } }, tilt: -2, arm: { pts: [SR, [140, 152], [124, 146]], hand: 'open', at: [119, 142, -70, 1] } });
   const call = brynWithPole({ face: { mouth: 'smile', eyes: { dx: 3, dy: -2 } }, tilt: 3, arm: { pts: [SR, [148, 130], [160, 106]], hand: 'point', at: [163, 98, 30, 1] } });
   b += stand(520, 344, 0.8, frames('call', [talk, call]));
   return scene('verdict', 'Round the campfire at dusk, five senior trail rangers lean in on a log while Bryn gives the call and points to the red board on the signpost', b);
@@ -430,12 +450,12 @@ export function waiting() {
   const P = DAY;
   let b = valley(P);
   b += `<path d="M640 230C560 236 500 250 470 270C440 290 420 320 400 360H470C480 330 500 300 530 282C560 266 600 254 640 250Z" fill="${P.trail}"/>` + blazes('M640 240C560 246 500 264 470 290C450 310 440 330 436 360');
-  b += signpost(420, 340, { h: 168, card: 'written' });
+  b += signpost(420, 340, { h: 270, card: 'written' });
   const lean = figure(BRYN, {
     tilt: -4, faceFrames: calmFaces(BRYN, { mouth: 'smile' }),
     arms: [
-      { pts: [SL, [62, 140], [60, 146]], held: pole(60, 146, 205), hand: 'fist', at: [60, 149, 0, 1] },
-      { pts: [SR, [130, 150], [128, 163]], hand: 'fist', at: [128.4, 167, 96, 0.92] },
+      { pts: [SL, [62, 140], [60, 146]], held: pole(60, 98, 205, 149), hand: 'fist', at: [60, 149, 0, 1] },
+      { pts: [SR, [140, 156], [128, 148]], held: at(120, 142, 0, 1, tinCup()), hand: 'fist', at: [128, 146, 0, 0.92] },
     ],
   });
   b += stand(250, 340, 1, lean);
@@ -459,7 +479,7 @@ export function premortem() {
   const scan = (eyes, tilt) => figure(BRYN, {
     tilt, face: { eyes, brows: 'focus', mouth: 'flat' },
     arms: [
-      { pts: [SL, [64, 146], [58, 160]], held: pole(57, 150, 205), hand: 'fist', at: [57.5, 163, 0, 1] },
+      { pts: [SL, [64, 146], [58, 160]], held: pole(57, 98, 205, 163), hand: 'fist', at: [57.5, 163, 0, 1] },
       { pts: [SR, [150, 120], [132, 72]], hand: 'open', at: [122, 64, -96, 1.05] },
     ],
   });
@@ -491,18 +511,21 @@ export function filing() {
   return scene('filing', 'Bryn kneeling on the trail, laying a new stone in the line of stones, a painted trail marker on a rock beside it', b);
 }
 
-/** consulting: crouched at the stone path, lifting one stone to read the mark on it. */
+/** consulting: standing at a cairn of old stones, the top one lifted off to read the mark on it. */
 export function consulting() {
   const P = DAY;
   let b = valley(P);
   b += trailBand(300, 360, P) + blazes('M0 336H640');
-  b += stonePath([[70, 330, 0.9, true], [150, 334, 0.95], [420, 334, 0.95, true], [500, 330, 0.9], [580, 334, 0.95, true]]);
-  const held = (r) => at(100, 144, r, 1, stone(21, 11) + `<rect x="-7" y="-6" width="14" height="8" rx="1.4" fill="#FBF8EF"/><rect x="-7" y="-3.4" width="14" height="3" fill="${RED}"/>`);
-  const check = (r, eyes, brows) => figure(BRYN, { legs: 'kneel', tilt: 2, face: { eyes, brows, mouth: 'focus' }, part: 'body' }) +
-    at(0, 16, 0, 1, held(r)) +
-    figure(BRYN, { legs: 'kneel', part: 'arms', arms: [{ pts: [SL, [64, 160], [78, 150]], hand: 'fist', at: [80, 148, -90 + r, 0.88] }, { pts: [SR, [136, 160], [122, 150]], hand: 'fist', at: [120, 148, 90 + r, 0.88] }] });
+  b += stonePath([[70, 330, 0.9, true], [150, 334, 0.95], [520, 330, 0.9], [590, 334, 0.95, true]]);
+  // the cairn beside her, its top stone gone (it is in her hands)
+  b += `<ellipse cx="420" cy="340" rx="44" ry="6" fill="${SHADOW}" opacity=".2"/>` +
+    at(420, 326, 0, 1, stone(40, 15, '#BDB8AA', '#A29D8E')) + at(416, 302, 0, 1, stone(31, 12)) + at(422, 282, 0, 1, stone(23, 10, '#BDB8AA', '#A29D8E'));
+  const held = (r) => at(100, 140, r, 1, stone(21, 11) + `<rect x="-7" y="-6" width="14" height="8" rx="1.4" fill="#FBF8EF"/><rect x="-7" y="-3.4" width="14" height="3" fill="${RED}"/>`);
+  const check = (r, eyes, brows) => figure(BRYN, { tilt: 2, face: { eyes, brows, mouth: 'focus' }, part: 'body' }) +
+    held(r) +
+    figure(BRYN, { part: 'arms', arms: [{ pts: [SL, [64, 156], [78, 146]], hand: 'fist', at: [80, 143, -90 + r, 0.88] }, { pts: [SR, [136, 156], [122, 146]], hand: 'fist', at: [120, 143, 90 + r, 0.88] }] });
   b += stand(300, 344, 1, frames('check', [check(0, { dy: 5, lid: 0.3 }, 'focus'), check(-14, { dx: -2, dy: 5, lid: 0.28 }, 'up')]));
-  return scene('consulting', 'Bryn crouched at the stone path, lifting one stone to read the painted mark on it before you decide again', b);
+  return scene('consulting', 'Bryn standing at a cairn of old stones on the trail, the top stone lifted off in her hands so she can read the painted mark on it before you decide again', b);
 }
 
 export const SCENES = {

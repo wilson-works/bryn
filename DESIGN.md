@@ -59,15 +59,15 @@ She is Louise's opposite on every count: outdoors, daylight, on the move, stone 
 | `waiting` | The advice is in; the decision is yours | Bryn leaning on her pole beside the signpost, its red board pointing up the trail |
 | `premortem` | "Six months from now this failed. Why?" | Bryn on the hilltop, hand shading her eyes, looking far down the chosen trail at a washed-out bridge |
 | `filing` | The decision goes in the log; a standing policy, when it qualifies | Bryn kneeling on the trail, laying a stone |
-| `consulting` | A lookup in the log before deciding again | Bryn crouched by the stones along her trail, lifting one to check it |
+| `consulting` | A lookup in the log before deciding again | Bryn standing at a cairn of old stones, lifting the top one to read its mark |
 
 **The five rangers.** Five senior trail rangers, older and friendly (silver hair, kind eyes, gold rank on a campaign hat), told apart by one prop and one neckerchief colour, labelled only
 by the role title the skill already gives it, so newcomers meet five roles, not five more names:
 
-- The Contrarian turns back toward the fork, a thumb over the shoulder.
+- The Contrarian turns back toward the fork, pointing back down the trail, his radio in his other hand.
 - The First Principles Thinker kneels at the bedrock with a rock hammer.
 - The Expansionist holds a map wider than they are.
-- The Outsider waves back from up the road, binoculars on their chest, with no map.
+- The Outsider waves back from up the road, her other hand on the binoculars at her chest, with no map.
 - The Executor has the pack on and one foot already on the path.
 
 **The stone path and the markers.** Past decisions are stones laid along the stone path. Standing policies are painted

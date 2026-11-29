@@ -211,8 +211,8 @@
      flashes (SC 2.3.1): the quickest thing on the page changes a frame about two and a half times a second. */
   --dur-vignette: 1600ms;  /* the slow crossfade between idle vignettes (dashboard app.css .scene-layer.is-slow) */
   --beat: 400ms;           /* one frame, the shortest a drawing is held */
-  --loop-walk: 1.6s;       /* four frames: contact, passing, contact, passing */
-  --loop-row: 2.4s;        /* six frames: catch, pull, level, then the other side */
+  --loop-walk: 3.2s;       /* eight frames, two steps, 0.4 s each */
+  --loop-row: 2.4s;        /* six frames: catch, pull, lift out, then the other side */
   --loop-calm: 7.8s;       /* a standing figure: rest, a breath, rest, a blink */
   --loop-rock: 10.4s;      /* Bryn on her rock: rest, a breath, rest, a sip */
   --loop-steam: 2.4s;
@@ -236,7 +236,7 @@
   --loop-smoke: 2.4s;
   --loop-lean: 6s;         /* the rangers leaning in to the fire */
   --loop-call: 8s;
-  --drift-near: 18s;       /* 45 steps of 15 px, one a step of her feet (0.4 s) */
-  --drift-mid: 54s;        /* 135 steps: the middle ground at a third of the speed */
+  --drift-near: 36s;       /* 90 steps of 7.5 px, one a drawing of her walk (0.4 s) */
+  --drift-mid: 108s;       /* 270 steps: the middle ground at a third of the speed */
   --drift-water: 6.4s;     /* 16 steps of 10 px, a beat each */
 }

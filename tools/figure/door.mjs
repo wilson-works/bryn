@@ -6,10 +6,10 @@
  * forearm and its hand turn about the elbow), guarded by prefers-reduced-motion: no-preference; without it she is
  * still, mid-wave.
  *
- * mark.svg: 48 by 48, her face badge (Nick's and Louise's marks are their faces too): her head and hat in a ring of
- * her trail red. Holds at 16 px.
+ * mark.svg: 48 by 48, her face badge (Nick's and Louise's marks are their faces too): her head, hat and shoulders in a
+ * ring of her trail red. Holds at 16 px.
  */
-import { BRYN, BRYN_C, SL, SR, brynHead, figure, pole } from './cast.mjs';
+import { BRYN, BRYN_C, SL, SR, figure, pole } from './cast.mjs';
 import { handOpen } from './rig.mjs';
 
 const ELBOW = [151, 137];
@@ -19,7 +19,7 @@ export function door() {
   const fig = figure(BRYN, {
     face: { mouth: 'grin' }, tilt: 3,
     arms: [
-      { pts: [SL, [64, 146], [58, 160]], held: pole(57, 150, 205), hand: 'fist', at: [57.5, 163, 0, 1] },
+      { pts: [SL, [64, 146], [58, 160]], held: pole(57, 98, 205, 163), hand: 'fist', at: [57.5, 163, 0, 1] },
       { pts: [SR, ELBOW, [164, 117]], opts: { foreCls: `${p}-wave`, extraFore: `<g transform="translate(168.5 107.5) rotate(18) scale(1.12)">${handOpen(BRYN_C)}</g>` } },
     ],
   });
@@ -39,7 +39,7 @@ export function mark() {
 <title id="bryn-mark-title">Bryn</title>
 <defs><clipPath id="bryn-mark-clip"><circle cx="24" cy="24" r="21"/></clipPath></defs>
 <circle cx="24" cy="24" r="24" fill="${C.shell}"/><circle cx="24" cy="24" r="21" fill="#D4E7EE"/>
-<g clip-path="url(#bryn-mark-clip)"><g transform="translate(24 26) scale(.29) translate(-100 -70)">${brynHead({ mouth: 'smile' })}</g></g>
+<g clip-path="url(#bryn-mark-clip)"><g transform="translate(24 27) scale(.27) translate(-100 -80)">${figure(BRYN, { legs: 'none', shadow: false, face: { mouth: 'smile' } })}</g></g>
 </svg>
 `;
 }

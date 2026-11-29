@@ -418,8 +418,8 @@ input::placeholder, textarea::placeholder { color: var(--color-ink-muted); opaci
 /* the ground that passes under a walker or a kayak: 15 px a step while she takes a step (0.4 s), the near layer three
    times as fast as the middle one; the water goes 10 px a step. Each tile is drawn twice (or long
    enough), so the loop has no seam. The far hills never move. */
-.scene .anim-drift-near { animation: drift-near var(--drift-near) steps(45) infinite; }
-.scene .anim-drift-mid { animation: drift-mid var(--drift-mid) steps(135) infinite; }
+.scene .anim-drift-near { animation: drift-near var(--drift-near) steps(90) infinite; }
+.scene .anim-drift-mid { animation: drift-mid var(--drift-mid) steps(270) infinite; }
 .scene .anim-drift-water { animation: drift-water var(--drift-water) steps(16) infinite; }
 @keyframes drift-near { to { transform: translateX(-675px); } }
 @keyframes drift-mid { to { transform: translateX(-675px); } }
@@ -459,10 +459,18 @@ input::placeholder, textarea::placeholder { color: var(--color-ink-muted); opaci
 .scene .anim-walk-b { animation: walk-b var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
 .scene .anim-walk-c { animation: walk-c var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
 .scene .anim-walk-d { animation: walk-d var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
-@keyframes walk-a { 0% { opacity: 1; } 25% { opacity: 0; } }
-@keyframes walk-b { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes walk-c { 0% { opacity: 0; } 50% { opacity: 1; } 75% { opacity: 0; } }
-@keyframes walk-d { 0% { opacity: 0; } 75% { opacity: 1; } }
+.scene .anim-walk-e { animation: walk-e var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
+.scene .anim-walk-f { animation: walk-f var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
+.scene .anim-walk-g { animation: walk-g var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
+.scene .anim-walk-h { animation: walk-h var(--loop-walk) step-end infinite; animation-delay: var(--phase, 0s); }
+@keyframes walk-a { 0% { opacity: 1; } 12.5% { opacity: 0; } }
+@keyframes walk-b { 0% { opacity: 0; } 12.5% { opacity: 1; } 25% { opacity: 0; } }
+@keyframes walk-c { 0% { opacity: 0; } 25% { opacity: 1; } 37.5% { opacity: 0; } }
+@keyframes walk-d { 0% { opacity: 0; } 37.5% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes walk-e { 0% { opacity: 0; } 50% { opacity: 1; } 62.5% { opacity: 0; } }
+@keyframes walk-f { 0% { opacity: 0; } 62.5% { opacity: 1; } 75% { opacity: 0; } }
+@keyframes walk-g { 0% { opacity: 0; } 75% { opacity: 1; } 87.5% { opacity: 0; } }
+@keyframes walk-h { 0% { opacity: 0; } 87.5% { opacity: 1; } }
 .scene .anim-graze-a { animation: graze-a var(--loop-graze) step-end infinite; animation-delay: var(--phase, 0s); }
 .scene .anim-graze-b { animation: graze-b var(--loop-graze) step-end infinite; animation-delay: var(--phase, 0s); }
 @keyframes graze-a { 0% { opacity: 1; } 55% { opacity: 0; } 75% { opacity: 1; } }

@@ -23,10 +23,10 @@ const SETS = [
   { name: 'sway', loop: '--loop-sway', slots: equal(2) },
   { name: 'perch', loop: '--loop-perch', hidden: true, slots: { a: [[10, 34], [40, 60]], b: [[34, 40]], c: [[60, 63]] } },
   { name: 'flap', loop: '--loop-flap', slots: equal(2) },
-  // walking: contact, passing, contact, passing: the ground moves three cells under her on each
-  { name: 'walk', loop: '--loop-walk', slots: equal(4) },
+  // walking: eight drawings, two steps; the ground moves 7.5 px under her on each
+  { name: 'walk', loop: '--loop-walk', slots: equal(8) },
   { name: 'graze', loop: '--loop-graze', slots: { a: [[0, 55], [75, 100]], b: [[55, 75]] } },
-  // paddling: catch, pull, level, then the other side
+  // paddling: catch, pull, lift out, then the other side
   { name: 'row', loop: '--loop-row', slots: equal(6) },
   { name: 'heron', loop: '--loop-heron', slots: { a: [[0, 45], [60, 100]], b: [[45, 60]] } },
   { name: 'leap', loop: '--loop-leap', hidden: true, slots: { a: [[70, 73.5]], b: [[73.5, 77]], c: [[77, 80.5]] } },
