@@ -62,8 +62,8 @@ section { scroll-margin-top: var(--space-4); }
 /* ------------------------------------------------------------------ the trailhead */
 
 /* Her office, on the model every WilsonWorks agent shares (Louise's, Sadie's, Aaron's): one framed room with the
-   scene large on the left and its status strip (the trail map) under it, her words and the way to bring her a question
-   in the right-hand column, and her collection (the stone path, the trail markers) below the room.
+   scene large on the left and its status strip (the trail map) under it, her words in the right-hand column, the way
+   to bring her a question across the foot of the room, and her collection (the stone path, the trail markers) below it.
    Phone: scene, her words, the trail map, the form, one column. */
 .trailhead {
   display: grid; gap: var(--grid-gap); grid-template-columns: minmax(0, 1fr); align-items: start;
@@ -77,7 +77,9 @@ section { scroll-margin-top: var(--space-4); }
 .desk { grid-area: desk; }
 .ask { grid-area: ask; }
 @media (min-width: 60em) {
-  .trailhead { padding: var(--space-5); grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "scene desk" "trail ask"; grid-template-rows: auto 1fr; }
+  .trailhead { padding: var(--space-5); grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "scene desk" "trail desk" "ask ask"; grid-template-rows: auto 1fr auto; }
+  .trailhead .ask-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .ask-actions { grid-column: 1 / -1; }
 }
 
 .scene-card {
