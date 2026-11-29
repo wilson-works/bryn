@@ -59,35 +59,37 @@ She is Louise's opposite on every count: outdoors, daylight, on the move, stone 
 | `waiting` | The advice is in; the decision is yours | Bryn leaning on her pole beside the signpost, its red board pointing up the trail |
 | `premortem` | "Six months from now this failed. Why?" | Bryn on the hilltop, hand shading her eyes, looking far down the chosen trail at a washed-out bridge |
 | `filing` | The decision goes in the log; a standing policy, when it qualifies | Bryn kneeling on the trail, laying a stone |
-| `consulting` | A lookup in the log before deciding again | Bryn crouched by the stones along her trail, lifting one to check it |
+| `consulting` | A lookup in the log before deciding again | Bryn at a cairn of old stones, one hand on it, holding its top stone up to read its mark |
 
 **The five rangers.** Five senior trail rangers, older and friendly (silver hair, kind eyes, gold rank on a campaign hat), told apart by one prop and one neckerchief colour, labelled only
 by the role title the skill already gives it, so newcomers meet five roles, not five more names:
 
-- The Contrarian turns back toward the fork, a thumb over the shoulder.
+- The Contrarian turns back toward the fork, pointing back down the trail, his radio in his other hand.
 - The First Principles Thinker kneels at the bedrock with a rock hammer.
 - The Expansionist holds a map wider than they are.
-- The Outsider waves back from up the road, binoculars on their chest, with no map.
+- The Outsider waves back from up the road, her other hand on the binoculars at her chest, with no map.
 - The Executor has the pack on and one foot already on the path.
 
 **The stone path and the markers.** Past decisions are stones laid along the stone path. Standing policies are painted
 trail markers. "Check before you decide again" is Bryn checking the stone path at the fork. That turns `decision-policy`, the hardest skill
 to explain, into the brand itself.
 
-**The look.** Bryn and her council are WilsonWorks vinyl-toy figures, drawn on the same model as Kody and Louise (the
-owner, 2026-11-06: "Make Brynn match the rest of the wilson works character ... the art style as the clear winner for
-our branding and cohesion"; before that, needlepoint, and before that her trail map risen into relief). A big rounded
-head on a small body, big kind cartoon eyes with catch-lights, flat fills with one shadow shape per part and the light
-from the upper left, soft highlights and glossy dots, a soft shadow underfoot, no ink outlines. Her valley is a soft
-diorama in the same recipe: a warm sky, three far hills, meadow, round pines, puffy clouds, her stream. `art/README.md` is
+**The look.** Bryn and her council are drawn on the shared WilsonWorks figure rig, the one Sadie and Aaron are drawn
+from, in the family of Nick and Louise (the owner, 2026-11-29: "redesign brynn up to the wilso works standard with her
+fellow park rangers (the council) and the art style matches Sadie and Aaron, And Nick, and Louise"; before that, toy
+figures from a kit of her own on 2026-11-06, needlepoint, and her trail map risen into relief). The house head on a
+small body, big cartoon eyes with catch-lights, flat fills with one shadow shape per part, the light from the upper
+left, hands of three fingers and a thumb, no outlines, no gradients. Bryn is a grown woman in her forties: a relaxed lid,
+full brows, lips and smile lines, silver at one temple, a chestnut braid under a dark felt hat, her red trail shell.
+Her council are five senior park rangers, each a different person told apart at a glance by the colour of their vest,
+their face and their prop, none of them in red. Her valley is flat colour in the same finish. Figures are sized to her
+door: alone she is drawn at door size, and the rangers stand back in the valley when they are out. `art/README.md` is
 the standard every picture is held to. Trail-marker red for Bryn's shell, her dashed trail, the recommended road and the
-call; each ranger's road is blazed in that ranger's colour. Bryn always shows a freckled face and a chestnut braid under
-a dark felt hat. Her council are five senior trail rangers, older and friendly, their rank in the gold on their campaign
-hats, shoulders and chests, each with a neckerchief in their own colour and no red, so she is never mistaken for one. Her
-decisions are waypoint stones laid along her red trail, in a line, never a pile. The page around the scenes keeps the
-light slate-and-fog room and the two accents (red, glacier blue for links and focus). The mark (48 by 48): a round trail
-badge, her red dashed trail climbing a hill past three cream stones. The office-door figure (`art.svg`, 200 by 220,
-transparent, the same box as Kody's and Louise's): Bryn standing, front on, waving, her pole in her other hand.
+call; each ranger's road is blazed in that ranger's colour. Her decisions are waypoint stones laid along her red trail,
+in a line, never a pile. The page around the scenes keeps the light slate-and-fog room and the two accents (red,
+glacier blue for links and focus). The mark (48 by 48): her face badge in a ring of her trail red. The office-door
+figure (`art.svg`, 200 by 220, transparent, the door box every WilsonWorks agent uses): Bryn standing, front on,
+waving, her pole in her other hand.
 
 **Names refused, and why.** Court words (judge, jury, gavel, bench, "counsel", which is one letter from council and
 means a lawyer): Bryn gives no legal advice. Prophecy words (oracle, seer, crystal ball): a premortem assumes failure,
@@ -237,7 +239,7 @@ button stops all of it and the vignette change, and reduced motion shows the roc
 | `brains/`, `rules/`, `memory/` | what she knows, her standing rules, what she has learned | lead |
 | `examples/` | the invented data folder | lead |
 | `tests/` | `node:test`, written for the gate, not run by the builders | lead |
-| `tools/art/` | the drawing code: `node tools/art/build.js` writes `art/*.svg`, `art.svg` and `mark.svg` | art |
+| `tools/figure/` | the drawing code on the shared figure rig: `node tools/figure/build.mjs` writes `art/*.svg`, `art.svg` and `mark.svg` | art |
 
 ## 8. The fences
 

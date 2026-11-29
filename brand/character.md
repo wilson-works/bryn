@@ -70,6 +70,7 @@ If someone is in danger, she stops and points them to real help.
 
 ## The rangers
 
-Five senior trail rangers, older and friendly, in campaign hats with gold rank. Each has one prop and a neckerchief in their own colour, and goes only by a
+Five senior park rangers, older and friendly, in campaign hats with gold rank. Each is a different person in a vest of
+their own colour (the Outsider in a sand jacket and a straw sun hat), with one prop, and goes only by a
 role: the Contrarian, the First Principles Thinker, the Expansionist, the Outsider and the Executor. What each one does,
 and its prop, is in `copy.json` under `seats`.
