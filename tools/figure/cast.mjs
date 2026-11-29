@@ -132,11 +132,11 @@ function face(who, o = {}) {
  *  brim that shades her brow. */
 function feltHat(C) {
   return `<ellipse cx="100" cy="60" rx="52" ry="6" fill="${C.skinShade}" opacity=".32"/>` +
-    P('M46 52C44 30 56 12 80 8Q90 7 100 13Q110 7 120 8C144 12 156 30 154 52Z', C.felt) +
-    P('M120 8C144 12 156 30 154 52H132C134 34 130 18 120 8Z', C.feltShade) +
+    P('M46 52C44 30 58 10 100 8C142 10 156 30 154 52Z', C.felt) +
+    P('M122 10C144 15 156 30 154 52H132C134 34 132 20 122 10Z', C.feltShade) +
     // the crease down the crown and the pinches at the front
-    P('M100 13Q96 24 98 36L100 38L102 36Q104 24 100 13Z', C.feltDeep, ' opacity=".55"') +
-    S('M84 16Q80 24 82 34M116 16Q120 24 118 34', C.feltDeep, 2, ' opacity=".45"') +
+    P('M86 13Q100 9 114 13Q110 24 100 36Q90 24 86 13Z', C.feltDeep, ' opacity=".4"') +
+    P('M90 14Q100 11 110 14Q106 22 100 30Q94 22 90 14Z', C.feltShade, ' opacity=".5"') +
     P('M45.6 41H154.4L154 52H46Z', C.band) + P('M132 41H154.4L154 52H132Z', '#4A5640') +
     `<ellipse cx="100" cy="54.5" rx="82" ry="11" fill="${C.feltShade}"/>` +
     `<ellipse cx="100" cy="52" rx="81" ry="8.6" fill="${C.felt}"/>` +
@@ -607,8 +607,7 @@ export function side(pose = {}) {
     P('M118 48C126 56 138 58 150 54L150 46H114Z', C.hair) +
     // the hat in profile: crown, band, brim
     `<ellipse cx="104" cy="60" rx="52" ry="6" fill="${C.skinShade}" opacity=".3"/>` +
-    P('M46 52C44 30 56 12 80 8Q90 7 100 13Q110 7 120 8C144 12 156 30 154 52Z', C.felt) + P('M120 8C144 12 156 30 154 52H132C134 34 130 18 120 8Z', C.feltShade) +
-    S('M84 16Q80 24 82 34M116 16Q120 24 118 34', C.feltDeep, 2, ' opacity=".45"') +
+    P('M46 52C44 30 58 10 100 8C142 10 156 30 154 52Z', C.felt) + P('M122 10C144 15 156 30 154 52H132C134 34 132 20 122 10Z', C.feltShade) +
     P('M45.6 41H154.4L154 52H46Z', C.band) + `<ellipse cx="104" cy="54" rx="86" ry="7.5" fill="${C.feltShade}"/><ellipse cx="104" cy="52.4" rx="85" ry="5.6" fill="${C.felt}"/>`;
   up += g(pose.tilt ? `rotate(${pose.tilt} 104 118)` : '', head);
   // near arm, in front of the body

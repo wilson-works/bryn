@@ -237,7 +237,8 @@ export function idleKayak() {
   b += frames('leap', [fish(470, 288, -40) + `<path d="M460 296q4 -5 8 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>`, fish(486, 276, 0), fish(502, 290, 40) + `<path d="M504 298q4 -5 8 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>`]);
   // Bryn and her paddle: six whole drawings. On her near side the near hand is low on the shaft and the blade goes in
   // ahead of her (catch), pulls back along the hull (pull) and lifts out at her hip (exit); on her far side the near hand
-  // is the high one, its elbow up, and the low blade works behind the hull where we can't see it.
+  // is the high one, the shaft steep across her chest with its top blade up above her hat, and the low blade works
+  // behind the hull where we can't see it.
   const S = [100, 128];
   const paddle = (c, deg) => {
     const r = (deg * Math.PI) / 180, ux = Math.cos(r), uy = Math.sin(r);
@@ -249,7 +250,7 @@ export function idleKayak() {
   };
   // [shaft middle, angle] for catch, pull, exit: the low blade travels back from ahead of her to her hip
   const NEAR = [[[118, 146], 38], [[100, 150], 52], [[80, 136], 40]];
-  const FAR = [[[116, 140], 32], [[100, 144], 46], [[84, 132], 36]];
+  const FAR = [[[112, 124], 62], [[100, 128], 66], [[88, 122], 56]];
   const toScene = ([x, y]) => [300 + (x - 100), 336 + (y - 207)];
   const arm = (w) => [S, ik(S, w, 18, 18, 1), w];
   const fistAt = ([x, y], deg, dark) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(deg + 90)}) scale(.92)">${handFist(dark ? { skin: BRYN_C.skinShade, skinShade: '#9A6240' } : { skin: BRYN_C.skin, skinShade: BRYN_C.skinShade })}</g>`;
