@@ -1,9 +1,12 @@
 <!doctype html>
 <!--
-  dashboard/public/index.html — Bryn's dashboard page. No framework, no build step. Every visible string is
-  keyed to brand/copy.json (data-copy="<key>"; the text here is only the fallback). app.js fills the page from
-  the server's API; app.css draws it. The page's Content-Security-Policy allows scripts and styles from this
-  server only, so there is no inline script or style anywhere.
+  dashboard/public/index.html — Bryn's page. No framework, no build step. Every visible string is keyed to
+  brand/copy.json (data-copy="<key>"; the text here is only the fallback). app.js fills the page from the server's
+  API; app.css draws it. The page's Content-Security-Policy allows scripts and styles from this server only, so there
+  is no inline script or style anywhere.
+
+  Three views, one at a time, by the switch at the top (the owner, 2026-12-23: "The entire Bryn dashboard is up for
+  redesign overhaul"): #ask (her room, the question box, what waits for a call), #decisions, #rules.
 -->
 <html lang="en">
 <head>
@@ -18,123 +21,130 @@
 <script src="/app.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#stone-path" data-copy="ui.skip">Skip to the stone path</a>
+<a class="skip" href="#main" data-copy="ui.skip">Skip to the page</a>
 
 <header class="top">
-  <a class="brand" href="#trailhead">
-    <img src="/mark.svg" alt="" width="44" height="44">
-    <span class="brand-words">
-      <span class="brand-name" data-copy="name">Bryn</span>
-      <span class="brand-title" data-copy="title">The Trail Guide</span>
-    </span>
-  </a>
-  <span class="examples-badge" id="examples-badge" hidden data-copy="ui.examples_badge">Examples</span>
-  <nav class="nav" aria-label="Sections">
-    <a href="#trailhead" data-copy="ui.nav_trailhead">The trailhead</a>
-    <a href="#stone-path" data-copy="ui.nav_path">Stone path</a>
-    <a href="#markers" data-copy="ui.nav_markers">Trail markers</a>
-  </nav>
+  <div class="top-in">
+    <a class="brand" href="#ask">
+      <img src="/mark.svg" alt="" width="44" height="44">
+      <span class="brand-words">
+        <span class="brand-name" data-copy="name">Bryn</span>
+        <span class="brand-title" data-copy="title">The Trail Guide</span>
+      </span>
+    </a>
+    <nav class="switch" aria-label="Bryn's pages">
+      <a href="#ask" data-view="ask" data-copy="ui.nav_ask">Ask Bryn</a>
+      <a href="#decisions" data-view="decisions" data-copy="ui.nav_decisions">Decisions</a>
+      <a href="#rules" data-view="rules" data-copy="ui.nav_rules">Rules</a>
+    </nav>
+    <p class="now" id="now" data-tone="free"><span id="now-text"></span></p>
+  </div>
 </header>
 
-<main id="main">
-  <section id="trailhead" class="trailhead" aria-labelledby="stage-label">
-    <figure class="scene-card">
-      <figcaption class="sr-only" id="scene-title"></figcaption>
-      <div class="scene" id="scene" role="img" aria-labelledby="scene-title"></div>
-      <button type="button" class="scene-pause" id="scene-pause" data-copy="ui.pause_motion">Pause the scene</button>
-    </figure>
+<main id="main" tabindex="-1">
+  <div class="view" id="view-ask">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="room">
+      <figure class="scene-card">
+        <figcaption class="sr-only" id="scene-title"></figcaption>
+        <div class="scene" id="scene" role="img" aria-labelledby="scene-title"></div>
+        <button type="button" class="scene-pause" id="scene-pause" aria-label="Pause the scene">
+          <svg class="icon-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/></svg>
+          <svg class="icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3l11 7-11 7z"/></svg>
+        </button>
+      </figure>
+      <p class="caption" id="caption" aria-live="polite"></p>
+      </div>
 
-    <div class="side">
       <div class="desk">
-        <p class="eyebrow" data-copy="line" id="line">Puts your decision to five rangers, looks down the trail for where it could wash out, and leaves a stone so you never decide it twice.</p>
-        <h1 class="stage-label" id="stage-label">At the trailhead</h1>
-        <p class="caption" id="caption" aria-live="polite"></p>
-
-        <div class="table" id="table">
-          <h2 class="table-heading" data-copy="ui.table_heading">On the table</h2>
-          <p class="table-q" id="table-q" data-copy="ui.table_empty">Nothing on the table.</p>
-          <p class="table-meta" id="table-meta"></p>
+      <div class="card table" id="table" hidden>
+        <p class="stage-label" id="stage-label"></p>
+        <h1 class="table-q" id="table-q"></h1>
+        <p class="table-advice" id="table-advice" hidden></p>
+        <ol class="trail" id="trail" role="list"></ol>
+        <div class="row" id="table-acts">
+          <button type="button" class="btn btn-primary" id="table-open" hidden></button>
+          <button type="button" class="btn btn-quiet" id="take-stop" hidden data-copy="ui.take_stop">Call her back</button>
         </div>
+        <button type="button" class="link-btn" id="ask-another" data-copy="ui.ask_another">Leave another question</button>
       </div>
 
-      <div class="trail-wrap">
-        <h2 class="trail-heading" id="trail-heading" data-copy="ui.trail_heading">The trail</h2>
-        <ol class="trail" id="trail" role="list" aria-labelledby="trail-heading"></ol>
-      </div>
-
-      <section class="ask" aria-labelledby="ask-heading">
-        <h2 id="ask-heading" data-copy="ui.ask_heading">Bring Bryn a question</h2>
-        <p class="ask-intro" data-copy="ui.ask_intro">Your question waits here until you send her up the trail, or for your next Claude session. Nothing runs by itself.</p>
-        <form id="ask-form" class="ask-form" novalidate>
-          <div class="field">
-            <label for="ask-q" data-copy="ui.ask_question_label">What are you deciding?</label>
-            <input id="ask-q" name="question" type="text" maxlength="200" autocomplete="off" required aria-describedby="ask-status">
-          </div>
-          <div class="field">
-            <label for="ask-c" data-copy="ui.ask_context_label">Anything Bryn should know (optional)</label>
-            <textarea id="ask-c" name="context" rows="2" maxlength="600"></textarea>
-          </div>
-          <div class="ask-actions">
-            <button type="submit" class="btn btn-primary" data-copy="ui.ask_button">Leave it at the trailhead</button>
-            <p class="ask-status" id="ask-status" role="status" aria-live="polite"></p>
-          </div>
-        </form>
-        <div class="take" id="take" aria-labelledby="take-heading">
-          <h3 class="take-heading" id="take-heading" data-copy="ui.take_heading">Or send her up the trail now</h3>
-          <p class="take-note" id="take-note" data-copy="ui.take_note">She takes the oldest question, frames it and checks the stone path. If it needs the five rangers, she sends them, which is up to eleven model runs. She stops at your call and never lays a stone for you.</p>
-          <div class="ask-actions">
-            <button type="button" class="btn btn-quiet" id="take-btn" data-copy="ui.take_button">Take up the next question</button>
-            <button type="button" class="btn btn-quiet" id="take-stop" hidden data-copy="ui.take_stop">Call her back</button>
-            <p class="ask-status" id="take-status" role="status" aria-live="polite"></p>
-          </div>
+      <form id="ask-form" class="card ask-form" novalidate>
+        <h1 class="ask-title" id="hero-title"><label for="ask-q" data-copy="ui.ask_question_label">What are you deciding?</label></h1>
+        <textarea id="ask-q" name="question" rows="2" maxlength="200" autocomplete="off" required aria-describedby="ask-status"></textarea>
+        <label class="ask-more" for="ask-c" data-copy="ui.ask_context_label">Anything she should know (optional)</label>
+        <textarea id="ask-c" name="context" rows="2" maxlength="600"></textarea>
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="ask-now" data-copy="ui.ask_now">Ask Bryn now</button>
+          <button type="button" class="btn btn-quiet" id="ask-later" data-copy="ui.ask_later">Leave it for later</button>
         </div>
-      </section>
-    </div>
-  </section>
+        <p class="ask-note" id="ask-note" data-copy="ui.ask_note">A big one takes all five rangers, up to eleven model runs. She stops at your call.</p>
+      </form>
+      <div class="status-line">
+        <p class="ask-status" id="ask-status" role="status" aria-live="polite"></p>
+        <button type="button" class="btn btn-quiet" id="take-btn" hidden></button>
+      </div>
+      </div>
+    </section>
 
-  <section id="stone-path" class="stone-path" aria-labelledby="path-heading" tabindex="-1">
-    <div class="section-head">
-      <h2 id="path-heading" data-copy="ui.path_heading">The stone path</h2>
-      <p class="section-intro" data-copy="ui.path_intro">Every decision is a stone. Open one to read it.</p>
-    </div>
-    <p class="examples-banner" id="examples-banner" hidden data-copy="ui.examples_banner">These stones are invented examples for a person called Alex, so you can see how it works.</p>
+    <section class="calls" id="calls" aria-labelledby="calls-heading" hidden>
+      <h2 id="calls-heading" data-copy="ui.calls_heading">Waiting for your call</h2>
+      <ul class="call-list" id="call-list" role="list"></ul>
+    </section>
 
-    <div class="path-tools">
-      <div class="chips" role="group" aria-labelledby="filter-label">
-        <span class="chips-label" id="filter-label" data-copy="ui.filter_label">Show</span>
-        <span id="chips" class="chips-row"></span>
+    <section class="how" id="how" aria-labelledby="how-heading" hidden>
+      <h2 id="how-heading" data-copy="ui.how_heading">How she works it through</h2>
+      <ol class="how-list" role="list">
+        <li><b data-copy="ui.how_1">Writes it down</b><span data-copy="ui.how_1_line">One plain question. If you can undo it easily, she says just decide.</span></li>
+        <li><b data-copy="ui.how_2">Asks the five</b><span data-copy="ui.how_2_line">Five rangers weigh it, each alone, then read each other's pages with the names off.</span></li>
+        <li><b data-copy="ui.how_3">Looks for the washout</b><span data-copy="ui.how_3_line">Say it failed. She finds where, before you set out.</span></li>
+        <li><b data-copy="ui.how_4">Hands it to you</b><span data-copy="ui.how_4_line">You make the call. She keeps it, so you never argue it twice.</span></li>
+      </ol>
+    </section>
+
+    <section class="lately" id="lately" aria-labelledby="lately-heading" hidden>
+      <div class="head-row">
+        <h2 id="lately-heading" data-copy="ui.lately_heading">Lately decided</h2>
+        <a class="link-btn" href="#decisions" data-copy="ui.see_all">See all decisions</a>
+      </div>
+      <ul class="stones" id="lately-list" role="list"></ul>
+    </section>
+  </div>
+
+  <section class="view" id="view-decisions" aria-labelledby="path-heading" hidden>
+    <div class="head-row">
+      <div>
+        <h1 id="path-heading" class="view-title" data-copy="ui.path_heading">Your decisions</h1>
+        <p class="view-line" data-copy="ui.path_intro">Each one is a stone on Bryn's shelf. Open it to see how it was made.</p>
       </div>
       <form class="search" id="search-form" role="search" novalidate>
-        <label for="search-q" class="sr-only" data-copy="ui.search_label">Search the stone path</label>
-        <input id="search-q" type="search" maxlength="120" autocomplete="off" aria-describedby="search-hint">
-        <button type="submit" class="btn btn-quiet" data-copy="ui.consult_button">Ask Bryn to check</button>
+        <label for="search-q" class="sr-only" data-copy="ui.search_label">Search your decisions</label>
+        <input id="search-q" type="search" maxlength="120" autocomplete="off">
+        <button type="submit" class="btn btn-quiet" data-copy="ui.consult_button">Decided before?</button>
       </form>
     </div>
-    <p class="search-hint" id="search-hint" data-copy="ui.search_hint">Type to filter the stones. Press Enter to ask Bryn to check.</p>
-    <p class="consult-result" id="consult-result" role="status" aria-live="polite"></p>
+    <p class="consult-result" id="consult-result" role="status" aria-live="polite" hidden></p>
+    <p class="examples-banner" id="examples-banner" hidden data-copy="ui.examples_banner">These are made-up examples.</p>
+    <div class="chips-row" id="chips" role="group" aria-label="Show"></div>
     <p class="sr-only" id="path-count" role="status"></p>
-
     <ul class="stones" id="stones" role="list"></ul>
-    <p class="empty" id="path-empty" hidden data-copy="ui.path_empty">No stones match that.</p>
+    <p class="empty" id="path-empty" hidden data-copy="ui.path_empty">Nothing matches that.</p>
   </section>
 
-  <section id="markers" class="markers" aria-labelledby="markers-heading">
-    <div class="section-head">
-      <h2 id="markers-heading" data-copy="ui.markers_heading">Trail markers</h2>
-      <p class="section-intro" data-copy="ui.markers_intro">A standing rule for a choice that keeps coming back, so you do not argue it again.</p>
-    </div>
+  <section class="view" id="view-rules" aria-labelledby="markers-heading" hidden>
+    <h1 id="markers-heading" class="view-title" data-copy="ui.markers_heading">Your rules</h1>
+    <p class="view-line" data-copy="ui.markers_intro">A choice you made once and want to keep, so the same question gets the same answer.</p>
+    <p class="examples-banner" id="rules-examples" hidden data-copy="ui.examples_rules">These are made-up examples.</p>
     <ul class="marker-list" id="marker-list" role="list"></ul>
-    <p class="empty" id="markers-empty" hidden data-copy="ui.markers_empty">No trail markers yet.</p>
-    <div class="records" id="records-wrap" hidden>
-      <h3 data-copy="ui.records_heading">The longer records</h3>
+    <p class="empty" id="markers-empty" hidden data-copy="ui.markers_empty">No rules yet.</p>
+    <details class="records" id="records-wrap" hidden>
+      <summary data-copy="ui.records_heading">Longer write-ups</summary>
       <ul class="record-list" id="record-list" role="list"></ul>
-    </div>
+    </details>
   </section>
 </main>
 
-<footer class="foot">
-  <p id="footer"></p>
-</footer>
+<footer class="foot"><p id="footer"></p></footer>
 
 <dialog class="journal" id="journal" aria-labelledby="j-question">
   <div class="journal-inner">

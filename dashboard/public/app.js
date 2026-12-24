@@ -10,12 +10,13 @@
  *     motion lives in app.css by class name, and stops for people who ask for reduced motion.
  *   - While nothing is on the table, the idle scene is one of three vignettes (vignettes.js says which and when):
  *     a random one on load, a slow crossfade to another every few minutes. Pause stops the motion and the change;
- *     reduced motion shows the rock, still, and never changes it.
- *   - The stone path (/api/decisions), the trail markers (/api/policies), "Ask Bryn to check" (/api/consult),
- *     and "Bring Bryn a question" (/api/ask).
- *   - The trail journal: one decision's pages, rendered from markdown SAFELY: every character is escaped
- *     first, then a small set of formatting is added back; links only to http(s), opening in a new tab.
- * Nothing here writes anywhere but through the server's two POST routes.
+ *     reduced motion shows the tea, still, and never changes it.
+ *   - Three views, one at a time, by the address: #ask, #decisions, #rules (the switch at the top).
+ *   - Asking (/api/ask), sending her (/api/take) and calling her back, the decisions (/api/decisions), the rules
+ *     (/api/policies) and "Decided before?" (/api/consult).
+ *   - One decision's pages, rendered from markdown SAFELY: every character is escaped first, then a small set of
+ *     formatting is added back; links only to http(s), opening in a new tab.
+ * Nothing here writes anywhere but through the server's POST routes.
  */
 
 (function () {
@@ -27,9 +28,9 @@
 
   let COPY = {};
   const state = {
-    stage: null, stageKey: '', examples: false, where: '', decisions: [], counts: {}, total: 0,
+    stage: null, stageKey: '', examples: false, decisions: [], counts: {}, total: 0,
     filter: '', query: '', trailFor: null, trail: DEFAULT_TRAIL, journal: null, page: 1, svgCache: new Map(),
-    vignette: null, rotation: null, paused: false,
+    vignette: null, rotation: null, paused: false, all: [], take: null, asking: false,
   };
   const V = window.BrynVignettes;
   const reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -51,12 +52,10 @@
       const v = pick(el.getAttribute('data-copy'));
       if (typeof v === 'string' && v) el.textContent = v;
     });
-    const q = $('ask-q');
-    const c = $('ask-c');
-    const s = $('search-q');
-    if (q) q.placeholder = t('ui.ask_question_placeholder', '');
-    if (c) c.placeholder = t('ui.ask_context_placeholder', '');
-    if (s) s.placeholder = t('ui.search_placeholder', '');
+    $('ask-q').placeholder = t('ui.ask_question_placeholder', '');
+    $('ask-c').placeholder = t('ui.ask_context_placeholder', '');
+    $('search-q').placeholder = t('ui.search_placeholder', '');
+    $('scene-pause').setAttribute('aria-label', t('ui.pause_motion', 'Pause the scene'));
     document.title = `${t('name', 'Bryn')}, ${t('title', 'the Trail Guide')}`;
   }
 
@@ -78,11 +77,31 @@
     return e;
   }
 
+  /** A stone from her shelf, drawn as in her room; its dash of paint takes the colour of where the decision stands. */
+  function pebble() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('class', 'pebble');
+    s.setAttribute('viewBox', '-26 -19 52 36');
+    s.setAttribute('aria-hidden', 'true');
+    for (const [cls, d] of [
+      ['pebble-body', 'M-23 1C-23 -12.600 -11 -16.800 2.800 -16.200C17.500 -15 24 -6 23 3.600C20.200 13.200 7.400 15 -4.600 14.400C-16.600 13.200 -23 9 -23 1Z'],
+      ['pebble-shade', 'M13.800 -12.800C21.200 -9 23 -3 22 3.200C19.300 12.200 6.400 13.800 -4.600 13.200C9.200 10.200 19.300 1.200 13.800 -12.800Z'],
+      ['pebble-paint', 'M-11 -1L6 -4'],
+    ]) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('class', cls);
+      p.setAttribute('d', d);
+      s.appendChild(p);
+    }
+    return s;
+  }
+
   function clock(iso) {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
     const sameDay = d.toDateString() === new Date().toDateString();
-    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
     return sameDay ? time : `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time}`;
   }
   function day(s) {
@@ -106,13 +125,19 @@
     quietTimer = setTimeout(() => c.setAttribute('aria-live', 'polite'), 1000);
   }
 
+  /** The one word at the top of the page: is she free, at work, or waiting for a call. */
+  function setNow(tone, text) {
+    $('now').setAttribute('data-tone', tone);
+    if ($('now-text').textContent !== text) $('now-text').textContent = text;
+  }
+
   function showError(on) {
     const c = $('caption');
     if (on) {
       setCaption(t('ui.error_load', "Can't reach Bryn's server."));
-      c.classList.add('is-error');
+      setNow('lost', t('ui.now_lost', 'Not answering'));
       state.stageKey = ''; // so the stage is drawn again once the server answers
-    } else c.classList.remove('is-error');
+    }
   }
 
   /* ------------------------------------------------------------------ the scene */
@@ -209,7 +234,7 @@
     scheduleRotation();
   }
 
-  /* ------------------------------------------------------------------ the trailhead */
+  /* ------------------------------------------------------------------ her room and what is on the table */
 
   function stageLabel(stage) { return t(`stages.${stage}.label`, stage); }
 
@@ -247,7 +272,6 @@
       }
       ol.appendChild(li);
     });
-    $('trail').closest('.trail-wrap').classList.toggle('is-resting', at < 0);
   }
 
   async function renderStage(st) {
@@ -261,31 +285,82 @@
       scheduleRotation();
     }
 
-    $('stage-label').textContent = stageLabel(st.stage);
     $('scene-title').textContent = sceneName(st);
     showError(false);
     setCaption(captionFor(st));
+    drawTable();
+    const shown = st.stage === 'consulting' || st.stage === 'idle' || st.stage === 'waiting' ? null : st.stage;
+    $('trail').hidden = !shown;
+    if (shown) drawTrail(await trailFor(st.decision), shown);
+  }
 
-    const q = $('table-q');
-    const meta = $('table-meta');
-    meta.textContent = '';
-    if (st.question) {
-      q.textContent = st.question;
-      q.classList.remove('is-empty');
-      if (st.step) meta.appendChild(el('span', 'meta-step', t('ui.step', 'Stop {n} of {of}', st.step)));
-      if (st.since && st.stage !== 'idle') meta.appendChild(el('span', 'meta-since', t('ui.since', 'Since {time}', { time: clock(st.since) })));
-      if (st.decision) {
-        const b = el('button', 'link-btn', t('ui.open_decision', 'Open it'));
-        b.type = 'button';
-        b.addEventListener('click', () => openJournal(st.decision));
-        meta.appendChild(b);
-      }
-    } else {
-      q.textContent = t('ui.table_empty', 'Nothing on the table.');
-      q.classList.add('is-empty');
+  /** The card beside her room: the question she is on, or the box to bring her one. */
+  function drawTable() {
+    const st = state.stage;
+    if (!st) return;
+    const busy = Boolean(st.question) && st.stage !== 'idle' && st.stage !== 'consulting';
+    const waits = st.stage === 'waiting';
+    const running = Boolean(state.take && state.take.running);
+    setNow(waits ? 'call' : (busy || running ? 'work' : 'free'), busy || running ? stageLabel(busy ? st.stage : 'framing') : t('ui.now_free', 'Free'));
+    const d = state.all.find((x) => x.id === st.decision);
+    $('table').hidden = !busy;
+    $('ask-form').hidden = busy && !state.asking;
+    $('ask-another').hidden = state.asking;
+    $('table').classList.toggle('is-small', state.asking);
+    if (busy) {
+      // The trail names the stage; the line above the question says it only where no trail is drawn.
+      $('stage-label').textContent = stageLabel(st.stage);
+      $('stage-label').hidden = !waits && !state.asking;
+      $('table-q').textContent = st.question;
+      $('table-advice').hidden = !(waits && d && d.verdict);
+      $('table-advice').textContent = waits && d && d.verdict ? d.verdict : '';
+      const open = $('table-open');
+      open.hidden = !st.decision;
+      open.textContent = waits || (d && d.verdict) ? t('ui.call_open', 'Read her advice') : t('ui.open_decision', 'Open it');
+      open.onclick = () => openJournal(st.decision);
     }
-    const shown = st.stage === 'consulting' || st.stage === 'idle' ? null : st.stage;
-    drawTrail(await trailFor(st.decision), shown || (st.stalled ? st.stalled.stage : null));
+    // She can be called back from the first second: while her card is not there or is small, the button stands below the box.
+    const stop = $('take-stop');
+    const home = busy && !state.asking ? $('table-acts') : $('ask-status').parentElement;
+    if (stop.parentElement !== home) home.appendChild(stop);
+    stop.hidden = !running;
+    drawCalls();
+  }
+
+  /** Decisions that wait for him, and the last few that are made. The one on the table is not said twice.
+   *  Drawn again only when what they show has changed: this is called every 2 s, and a button must outlive a click. */
+  function drawCalls() {
+    const here = state.stage && !$('table').hidden ? state.stage.decision : null;
+    const real = state.examples ? [] : state.all;
+    const waiting = real.filter((d) => d.status === 'waiting' && d.id !== here);
+    const made = real.filter((d) => d.status === 'decided').slice(0, 3);
+    const sig = JSON.stringify([waiting, made]);
+    if (sig === state.callsSig) return;
+    state.callsSig = sig;
+    const active = document.activeElement;
+    const held = active && active.closest('.call, #lately-list .stone');
+    const list = $('call-list');
+    list.textContent = '';
+    for (const d of waiting) {
+      const li = el('li', 'call');
+      li.id = `call-${d.id}`;
+      li.appendChild(el('p', 'call-q', d.question));
+      if (d.verdict) li.appendChild(el('p', 'call-v', d.verdict));
+      const b = el('button', 'btn btn-primary', t('ui.call_open', 'Read her advice'));
+      b.type = 'button';
+      b.setAttribute('aria-label', `${t('ui.call_open', 'Read her advice')}: ${d.question}`);
+      b.addEventListener('click', () => openJournal(d.id));
+      li.appendChild(b);
+      list.appendChild(li);
+    }
+    $('calls').hidden = waiting.length === 0;
+    const ul = $('lately-list');
+    ul.textContent = '';
+    made.forEach((d) => ul.appendChild(stone(d, 'lately')));
+    $('lately').hidden = made.length === 0;
+    $('how').hidden = made.length > 0 || waiting.length > 0;
+    const back = held && document.getElementById(held.id);
+    if (back) back.querySelector('button').focus();
   }
 
   async function pollStage() {
@@ -296,75 +371,82 @@
 
   /* ------------------------------------------------------------------ the headless run (engine/take.js) */
 
-  // What the run panel last showed, so "she's back" is said once, when a run she was on ends.
+  // What the run last showed, so "she's done" is said once, when a run she was on ends.
   let takeWas = null;
+  function say(text, kind) {
+    const status = $('ask-status');
+    status.className = `ask-status${kind ? ` is-${kind}` : ''}`;
+    if (status.textContent !== text) status.textContent = text;
+  }
   function renderTake(s) {
+    state.take = s;
+    $('ask-now').hidden = !s.claude || s.running;
+    $('ask-later').classList.toggle('btn-primary', !s.claude || s.running);
+    $('ask-later').classList.toggle('btn-quiet', s.claude && !s.running);
+    $('ask-note').textContent = s.claude ? t('ui.ask_note', '') : t('ui.ask_note_no_claude', '');
+    $('ask-note').hidden = s.claude && s.running;
     const go = $('take-btn');
-    const stop = $('take-stop');
-    const status = $('take-status');
-    go.hidden = s.running;
-    stop.hidden = !s.running;
-    go.setAttribute('aria-disabled', String(!s.claude || !s.waiting));
-    if (s.running) { status.className = 'ask-status'; status.textContent = t('ui.take_going', "She's out on the trail with your question. Watch the scene above."); }
-    else if (takeWas && s.last) {
-      status.className = 'ask-status';
-      status.textContent = s.last.stopped ? t('ui.take_stopped', 'Called back.') : (s.last.ok ? t('ui.take_done', "She's back.") : t('ui.take_failed', 'She came back early.'));
-      status.classList.add(s.last.ok || s.last.stopped ? 'is-ok' : 'is-error');
-    } else if (!s.claude) { status.className = 'ask-status'; status.textContent = t('ui.take_no_claude', 'She needs Claude Code on this computer to go by herself.'); }
-    if (takeWas && !s.running) loadPath();
+    go.hidden = s.running || !s.claude || !s.waiting;
+    go.textContent = s.waiting > 1 ? t('ui.take_many', 'Start the oldest of {n} questions', { n: s.waiting }) : t('ui.take_one', 'Start the question that waits');
+    if (takeWas && !s.running) {
+      if (s.last) say(s.last.stopped ? t('ui.take_stopped', 'Called back.') : (s.last.ok ? t('ui.take_done', "She's done.") : t('ui.take_failed', 'She came back early.')), s.last.ok || s.last.stopped ? 'ok' : 'error');
+      loadPath();
+    }
     takeWas = s.running;
+    drawTable();
   }
   async function pollTake() {
     try { renderTake(await getJSON('/api/take')); } catch (_) { /* the stage poll already says when she is unreachable */ }
   }
 
-  /* ------------------------------------------------------------------ the stone path */
+  /* ------------------------------------------------------------------ the decisions */
 
   function chip(status, label, count) {
-    const b = el('button', 'chip');
+    const b = el('button', 'chip', `${label} ${count}`);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(state.filter === status));
     b.setAttribute('data-status', status || 'all');
-    b.appendChild(el('span', 'chip-dot'));
-    b.appendChild(el('span', 'chip-label', label));
-    b.appendChild(el('span', 'chip-count', String(count)));
     b.addEventListener('click', () => { state.filter = status; loadPath(); });
     return b;
   }
 
+  // Only the kinds there are: a filter that shows nothing is not offered.
   function drawChips() {
     const row = $('chips');
     row.textContent = '';
+    const kinds = STATUS_ORDER.filter((s) => state.counts[s] || state.filter === s);
+    row.hidden = kinds.length < 2;
     row.appendChild(chip('', t('ui.filter_all', 'All'), state.total));
-    for (const s of STATUS_ORDER) row.appendChild(chip(s, t(`status.${s}`, s), state.counts[s] || 0));
+    for (const s of kinds) row.appendChild(chip(s, t(`status.${s}`, s), state.counts[s] || 0));
   }
 
   function tag(cls, text) { return el('span', `tag ${cls}`, text); }
 
-  function stone(d, i) {
-    const li = el('li', `stone stone-${(i % 6) + 1}`);
+  function stone(d, where) {
+    const at = `${where || 'stone'}-${d.id}`;
+    const li = el('li', 'stone');
     li.setAttribute('data-status', d.status);
-    li.id = `stone-${d.id}`;
+    li.id = at;
     const b = el('button', 'stone-btn');
     b.type = 'button';
     b.addEventListener('click', () => openJournal(d.id));
-    // The button is named by its question alone; the status, date and tags describe it.
+    b.appendChild(pebble());
+    // The button is named by its question alone; where it stands, the day and the tags describe it.
     const top = el('span', 'stone-top');
-    top.id = `sq-top-${d.id}`;
-    top.appendChild(el('span', 'status-pill', t(`status.${d.status}`, d.status)));
+    top.id = `${at}-top`;
+    top.appendChild(el('span', 'status-word', t(`status.${d.status}`, d.status)));
     top.appendChild(el('span', 'stone-date', day(d.created)));
     b.appendChild(top);
     const q = el('span', 'stone-q', d.question);
-    q.id = `sq-${d.id}`;
+    q.id = `${at}-q`;
     b.appendChild(q);
     b.setAttribute('aria-labelledby', q.id);
     if (d.verdict && d.status !== 'in-progress') b.appendChild(el('span', 'stone-v', d.outcome || d.verdict));
     const tags = el('span', 'stone-tags');
-    tags.id = `sq-tags-${d.id}`;
+    tags.id = `${at}-tags`;
     b.setAttribute('aria-describedby', `${top.id} ${tags.id}`);
-    if (d.door) tags.appendChild(tag(`door-${d.door}`, d.door === 'one-way' ? t('ui.door_one_way', "Can't be undone") : t('ui.door_two_way', 'Can be undone')));
-    if (d.stakes) tags.appendChild(tag(`stakes-${d.stakes}`, d.stakes === 'high' ? t('ui.stakes_high', 'High stakes') : t('ui.stakes_low', 'Low stakes')));
-    if (d.filed_as) tags.appendChild(tag('tag-marker', d.filed_as));
+    if (d.door === 'one-way') tags.appendChild(tag('door-one-way', t('ui.door_one_way', "Can't be undone")));
+    if (d.filed_as) tags.appendChild(tag('tag-marker', t('ui.kept_as_rule', 'Kept as a rule')));
     b.appendChild(tags);
     li.appendChild(b);
     return li;
@@ -388,19 +470,19 @@
     state.examples = !!r.examples;
     state.counts = r.counts || {};
     state.total = r.total || 0;
-    state.where = r.where || '';
     state.decisions = r.decisions || [];
+    if (!state.filter && !state.query) state.all = state.decisions;
     $('examples-banner').hidden = !state.examples;
-    $('examples-badge').hidden = !state.examples;
+    $('rules-examples').hidden = !state.examples;
     drawChips();
     const ul = $('stones');
     ul.textContent = '';
-    state.decisions.forEach((d, i) => ul.appendChild(stone(d, i)));
+    state.decisions.forEach((d) => ul.appendChild(stone(d)));
+    drawTable();
     $('path-empty').hidden = state.decisions.length > 0;
-    $('path-count').textContent = t('ui.path_count', '{n} stones shown', { n: state.decisions.length });
+    $('path-count').textContent = t('ui.path_count', 'Decisions shown: {n}', { n: state.decisions.length });
     if (keep && keep.startsWith('chip:')) { const c = $('chips').querySelector(`[data-status="${keep.slice(5)}"]`); if (c) c.focus(); }
     if (keep && keep.startsWith('stone:')) { const s = document.getElementById(keep.slice(6)); if (s) s.querySelector('button').focus(); }
-    $('footer').textContent = t('ui.footer', 'Bryn runs on this computer only. What you tell her stays in {where}.', { where: state.where || 'her data folder' });
     if (wasExamples !== state.examples && state.stage) { state.stageKey = ''; renderStage(state.stage); }
   }
 
@@ -408,20 +490,29 @@
     const out = $('consult-result');
     out.textContent = '';
     out.className = 'consult-result';
+    out.hidden = false;
     let r;
     try { r = await postJSON('/api/consult', { q }); } catch (e) { out.textContent = e.message; out.classList.add('is-error'); return; }
     pollStage();
     if (r.policy) {
-      out.textContent = t('ui.consult_policy', 'A trail marker covers this: {title} ({id}).', { id: r.policy.id, title: r.policy.title });
+      out.textContent = t('ui.consult_policy', 'You have a rule for this: {title}.', { title: r.policy.title });
       out.classList.add('is-policy');
-      const m = document.getElementById(`marker-${r.policy.id}`);
-      if (m) { m.classList.add('is-lit'); setTimeout(() => m.classList.remove('is-lit'), 4000); }
+      const go = el('button', 'link-btn', t('ui.open_decision', 'Open it'));
+      go.type = 'button';
+      go.addEventListener('click', () => {
+        location.hash = '#rules';
+        const m = document.getElementById(`marker-${r.policy.id}`);
+        if (m) { m.scrollIntoView({ block: 'center' }); m.classList.add('is-lit'); setTimeout(() => m.classList.remove('is-lit'), 4000); }
+      });
+      out.appendChild(go);
     } else if (r.decision) {
-      const d = state.decisions.find((x) => x.id === r.decision);
-      out.textContent = t('ui.consult_decision', "You've decided something like this before: {question}", { question: d ? d.question : r.decision });
+      const d = state.all.find((x) => x.id === r.decision);
+      const q2 = { question: d ? d.question : r.decision };
+      out.textContent = d && d.status !== 'decided' ? t('ui.consult_open', "You've asked this before: {question}", q2)
+        : t('ui.consult_decision', "You've decided something like this before: {question}", q2);
       out.classList.add('is-decision');
-    } else out.textContent = t('ui.consult_nothing', 'No stone or trail marker matches. This is new ground.');
-    if (r.decision) {
+    } else out.textContent = t('ui.consult_nothing', 'Nothing like it on the shelf. This is new ground.');
+    if (r.decision && !r.policy) {
       const b = el('button', 'link-btn', t('ui.open_decision', 'Open it'));
       b.type = 'button';
       b.addEventListener('click', () => openJournal(r.decision));
@@ -430,7 +521,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------ trail markers */
+  /* ------------------------------------------------------------------ the rules */
 
   async function loadMarkers() {
     let r;
@@ -441,13 +532,12 @@
     for (const p of active) {
       const li = el('li', 'marker');
       li.id = `marker-${p.id}`;
-      const head = el('div', 'marker-head');
-      head.appendChild(el('span', 'blaze'));
-      head.appendChild(el('span', 'marker-id', p.id));
-      li.appendChild(head);
-      li.appendChild(el('h3', 'marker-title', p.title));
+      const blaze = el('span', 'blaze');
+      blaze.setAttribute('aria-hidden', 'true');
+      li.appendChild(blaze);
+      li.appendChild(el('h2', 'marker-title', p.title));
       const dl = el('dl', 'marker-rules');
-      const row = (k, v) => { if (!v) return; dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); };
+      const row = (k, v) => { if (!v) return; dl.appendChild(el('dt', null, k)); for (const x of v.split(' · ')) dl.appendChild(el('dd', null, x)); };
       row(t('ui.marker_when', 'When it applies'), p.trigger);
       row(t('ui.marker_do', 'What to do'), p.rule);
       row(t('ui.marker_escalate', 'When to stop and think again'), p.escalate_if);
@@ -519,7 +609,51 @@
     return out.join('\n');
   }
 
-  /* ------------------------------------------------------------------ the trail journal */
+  /* ------------------------------------------------------------------ one decision, open */
+
+  /** How he gives his call: Bryn records it in a chat, so the page hands him the words to start with. */
+  function yourCall(d) {
+    const s = el('section', 'glance-block your-call');
+    s.appendChild(el('h3', null, t('ui.call_heading', 'Your call')));
+    const form = el('form', 'call-form');
+    form.noValidate = true;
+    const label = el('label', null, t('ui.call_line', 'What did you decide?'));
+    label.setAttribute('for', 'call-words');
+    const words = el('textarea');
+    words.id = 'call-words';
+    words.rows = 2;
+    words.maxLength = 300;
+    words.placeholder = t('ui.call_placeholder', 'In your own words.');
+    words.setAttribute('aria-describedby', 'call-said');
+    const row = el('div', 'row');
+    const save = el('button', 'btn btn-primary', t('ui.call_save', 'Save my decision'));
+    save.type = 'submit';
+    row.appendChild(save);
+    const said = el('p');
+    said.id = 'call-said';
+    said.setAttribute('role', 'status');
+    const give = async (body) => {
+      try { await postJSON(`/api/decision/${encodeURIComponent(d.id)}/call`, body); } catch (e) { said.textContent = e.message; return; }
+      await Promise.all([loadPath(), pollStage()]);
+      await openJournal(d.id);
+      $('j-close').focus();
+    };
+    if (d.status === 'waiting') {
+      const aside = el('button', 'btn btn-quiet', t('ui.call_aside', 'Set it aside'));
+      aside.type = 'button';
+      aside.addEventListener('click', () => give({ aside: true }));
+      row.appendChild(aside);
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const w = words.value.trim();
+      if (w.length < 3) { said.textContent = t('ui.call_short', 'Write what you decided first.'); words.focus(); return; }
+      give({ words: w });
+    });
+    for (const x of [label, words, row, said]) form.appendChild(x);
+    s.appendChild(form);
+    return s;
+  }
 
   function glance(d) {
     const box = $('j-glance');
@@ -533,7 +667,8 @@
     };
     block(t('ui.verdict_label', "Bryn's advice"), d.verdict, 'is-call');
     block(t('ui.first_step_label', 'First step'), d.first_step);
-    block(t('ui.outcome_label', 'What you decided'), d.outcome || t('ui.outcome_none', 'Not decided yet.'), d.outcome ? 'is-outcome' : 'is-open');
+    if (['waiting', 'parked'].includes(d.status) && !state.examples) box.appendChild(yourCall(d));
+    else block(t('ui.outcome_label', 'What you decided'), d.outcome || t('ui.outcome_none', 'Not decided yet.'), d.outcome ? 'is-outcome' : 'is-open');
     if (d.revisit) block(t('ui.revisit_label', 'Look again'), day(d.revisit));
 
     if (d.seats && d.seats.length) {
@@ -587,22 +722,21 @@
     try {
       const p = await getJSON(`/api/decision/${encodeURIComponent(d.id)}/page/${state.page}`);
       if (state.journal !== d) return;
-      box.innerHTML = markdown(p.markdown);
+      // The question stands at the top of the journal already: the page does not open by saying it again.
+      box.innerHTML = markdown(p.markdown.replace(/^\s*#\s+(.+)\n+/, (all, h) => (h.trim() === d.question ? '' : all)));
       box.scrollTop = 0;
     } catch (e) { box.textContent = e.message; }
   }
 
   async function openJournal(id) {
     let d;
-    try { d = await getJSON(`/api/decision/${encodeURIComponent(id)}`); } catch (e) { $('consult-result').textContent = e.message; return; }
+    try { d = await getJSON(`/api/decision/${encodeURIComponent(id)}`); } catch (e) { say(e.message, 'error'); return; }
     if (!$('journal').open) state.opener = document.activeElement;
     state.journal = d;
     $('j-question').textContent = d.question;
     const tags = $('j-tags');
     tags.textContent = '';
-    const pill = el('span', 'status-pill', t(`status.${d.status}`, d.status));
-    pill.setAttribute('data-status', d.status);
-    tags.appendChild(pill);
+    tags.appendChild(el('span', 'status-word', t(`status.${d.status}`, d.status)));
     if (d.door) tags.appendChild(tag(`door-${d.door}`, d.door === 'one-way' ? t('ui.door_one_way', "Can't be undone") : t('ui.door_two_way', 'Can be undone')));
     if (d.stakes) tags.appendChild(tag(`stakes-${d.stakes}`, d.stakes === 'high' ? t('ui.stakes_high', 'High stakes') : t('ui.stakes_low', 'Low stakes')));
     tags.appendChild(el('span', 'stone-date', day(d.created)));
@@ -641,42 +775,51 @@
   /* ------------------------------------------------------------------ forms and wiring */
 
   function wire() {
-    $('ask-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const status = $('ask-status');
+    // One box, two ways: send her with it now, or leave it with her.
+    async function leave() {
       const q = $('ask-q').value.trim();
-      status.className = 'ask-status';
       if (q.length < 3) {
-        status.textContent = t('ui.ask_too_short', 'Write your question in a few words first.');
-        status.classList.add('is-error');
+        say(t('ui.ask_too_short', 'Write your question in a few words first.'), 'error');
         $('ask-q').setAttribute('aria-invalid', 'true');
         $('ask-q').focus();
-        return;
+        return 0;
       }
+      const r = await postJSON('/api/ask', { question: q, context: $('ask-c').value.trim() });
+      $('ask-form').reset();
+      state.asking = false;
+      return r.queued;
+    }
+    async function send() {
+      await postJSON('/api/take', {});
+      takeWas = true;
+      await pollTake();
+    }
+    $('ask-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if ($('ask-now').hidden) { $('ask-later').click(); return; }
       try {
-        const r = await postJSON('/api/ask', { question: q, context: $('ask-c').value.trim() });
-        status.textContent = `${t('ui.ask_done', 'Left at the trailhead.')} ${t('ui.ask_waiting', 'Questions waiting: {n}', { n: r.queued })}`;
-        status.classList.add('is-ok');
-        $('ask-form').reset();
-      } catch (err) { status.textContent = err.message; status.classList.add('is-error'); }
+        const n = await leave();
+        if (!n) return;
+        await send();
+        say(n > 1 ? t('ui.ask_oldest', 'She takes the oldest of your {n} questions first.', { n }) : t('ui.take_going', "She's on it. Watch the room."), 'ok');
+      } catch (err) { say(err.message, 'error'); pollTake(); }
     });
-
+    $('ask-later').addEventListener('click', async () => {
+      try {
+        const n = await leave();
+        if (!n) return;
+        say(`${t('ui.ask_done', 'Left with Bryn.')}${n > 1 ? ` ${t('ui.ask_waiting', 'Questions waiting: {n}.', { n })}` : ''}`, 'ok');
+        pollTake();
+      } catch (err) { say(err.message, 'error'); }
+    });
     $('take-btn').addEventListener('click', async () => {
-      const status = $('take-status');
-      status.className = 'ask-status';
-      if ($('take-btn').getAttribute('aria-disabled') === 'true') {
-        let s = null;
-        try { s = await getJSON('/api/take'); } catch (_) { s = null; }
-        status.textContent = s && !s.claude ? t('ui.take_no_claude', 'She needs Claude Code on this computer to go by herself.') : t('ui.take_none', 'No questions are waiting. Leave one above first.');
-        status.classList.add('is-error');
-        return;
-      }
-      try { await postJSON('/api/take', {}); takeWas = true; await pollTake(); } catch (err) { status.textContent = err.message; status.classList.add('is-error'); }
+      try { await send(); say(t('ui.take_going', "She's on it. Watch the room."), 'ok'); } catch (err) { say(err.message, 'error'); }
     });
     $('take-stop').addEventListener('click', async () => {
-      try { await postJSON('/api/take/stop', {}); } catch (err) { $('take-status').textContent = err.message; return; }
+      try { await postJSON('/api/take/stop', {}); } catch (err) { say(err.message, 'error'); return; }
       pollTake();
     });
+    $('ask-another').addEventListener('click', () => { state.asking = true; drawTable(); $('ask-q').focus(); });
 
     let timer = null;
     $('search-q').addEventListener('input', () => {
@@ -686,7 +829,7 @@
     $('search-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const q = $('search-q').value.trim();
-      if (q.length < 3) { $('consult-result').textContent = t('ui.ask_too_short', 'Write your question in a few words first.'); return; }
+      if (q.length < 3) { $('consult-result').hidden = false; $('consult-result').textContent = t('ui.ask_too_short', 'Write your question in a few words first.'); return; }
       consult(q);
     });
 
@@ -696,7 +839,7 @@
       const card = b.closest('.scene-card');
       const paused = !card.classList.contains('is-paused');
       card.classList.toggle('is-paused', paused);
-      b.textContent = paused ? t('ui.play_motion', 'Play the scene') : t('ui.pause_motion', 'Pause the scene');
+      b.setAttribute('aria-label', paused ? t('ui.play_motion', 'Play the scene') : t('ui.pause_motion', 'Pause the scene'));
       state.paused = paused; // a paused scene also keeps its picture: no vignette change until Play
       scheduleRotation();
     });
@@ -721,12 +864,13 @@
     // When the journal closes, focus goes back to whatever opened it (or its stone, or the stone path).
     $('journal').addEventListener('close', () => {
       const back = state.opener && state.opener.isConnected ? state.opener
-        : (state.journal && document.getElementById(`stone-${state.journal.id}`) && document.getElementById(`stone-${state.journal.id}`).querySelector('button')) || $('stone-path');
+        : (state.journal && document.getElementById(`stone-${state.journal.id}`) && document.getElementById(`stone-${state.journal.id}`).querySelector('button')) || $('main');
       if (back && back.focus) back.focus();
     });
     $('ask-q').addEventListener('input', () => $('ask-q').removeAttribute('aria-invalid'));
+    window.addEventListener('hashchange', () => showView(true));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollStage(); scheduleRotation(); });
-    // Someone turns on reduced motion mid-visit: back to the still rock, and no more changes.
+    // Someone turns on reduced motion mid-visit: back to the still, and no more changes.
     if (reducedMotion.addEventListener) {
       reducedMotion.addEventListener('change', () => {
         const before = state.vignette;
@@ -740,9 +884,20 @@
     }
   }
 
+  /** One view at a time. The old addresses (#trailhead, #stone-path, #markers) still lead to their views. */
+  const VIEWS = { ask: 'ask', trailhead: 'ask', decisions: 'decisions', 'stone-path': 'decisions', rules: 'rules', markers: 'rules' };
+  function showView(moved) {
+    const name = VIEWS[location.hash.slice(1)] || 'ask';
+    for (const v of ['ask', 'decisions', 'rules']) $(`view-${v}`).hidden = v !== name;
+    document.querySelectorAll('.switch a').forEach((a) => { if (a.getAttribute('data-view') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (moved) window.scrollTo(0, 0);
+  }
+
   async function boot() {
     try { COPY = await getJSON('/brand/copy.json'); } catch (_) { COPY = {}; }
     fillCopy();
+    $('footer').textContent = t('ui.footer', 'Everything you tell Bryn stays on this computer.');
+    showView(false);
     wire();
     await loadPath();
     await pollStage();

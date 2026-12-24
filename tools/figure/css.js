@@ -17,33 +17,14 @@ const path = require('path');
 const equal = (n) => Object.fromEntries('abcdefgh'.slice(0, n).split('').map((f, k) => [f, [[(k * 100) / n, ((k + 1) * 100) / n]]]));
 
 const SETS = [
-  // Bryn on her rock: rest, a breath, rest, a sip, rest
-  { name: 'rock', loop: '--loop-rock', slots: { a: [[0, 20], [40, 60], [70, 100]], b: [[20, 40]], c: [[60, 70]] } },
+  // a face: rest, warmer, rest, a blink
+  { name: 'calm', loop: '--loop-calm', slots: { a: [[0, 35], [55, 95]], b: [[35, 55]], c: [[95, 100]] } },
   { name: 'steam', loop: '--loop-steam', slots: equal(2) },
-  { name: 'sway', loop: '--loop-sway', slots: equal(2) },
-  { name: 'perch', loop: '--loop-perch', hidden: true, slots: { a: [[10, 34], [40, 60]], b: [[34, 40]], c: [[60, 63]] } },
-  { name: 'flap', loop: '--loop-flap', slots: equal(2) },
-  // walking: eight drawings, two steps; the ground moves 7.5 px under her on each
-  { name: 'walk', loop: '--loop-walk', slots: equal(8) },
-  { name: 'graze', loop: '--loop-graze', slots: { a: [[0, 55], [75, 100]], b: [[55, 75]] } },
-  // paddling: catch, pull, lift out, then the other side
-  { name: 'row', loop: '--loop-row', slots: equal(6) },
-  { name: 'heron', loop: '--loop-heron', slots: { a: [[0, 45], [60, 100]], b: [[45, 60]] } },
-  { name: 'leap', loop: '--loop-leap', hidden: true, slots: { a: [[70, 73.5]], b: [[73.5, 77]], c: [[77, 80.5]] } },
-  { name: 'write', loop: '--loop-write', slots: equal(3) },
-  { name: 'sketch', loop: '--loop-sketch', slots: equal(3) },
-  { name: 'check', loop: '--loop-check', slots: equal(2) },
-  { name: 'lay', loop: '--loop-lay', slots: { a: [[0, 35]], b: [[35, 60]], c: [[60, 100]] } },
-  // standing figures: rest, a breath, rest, a blink
-  { name: 'calm', loop: '--loop-calm', slots: { a: [[0, 35], [55, 92]], b: [[35, 55]], c: [[92, 100]] } },
-  { name: 'scan', loop: '--loop-scan', slots: { a: [[0, 40], [60, 100]], b: [[40, 60]] } },
-  { name: 'warn', loop: '--loop-warn', slots: equal(2) },
-  { name: 'tap', loop: '--loop-tap', slots: { a: [[0, 40]], b: [[40, 55]], c: [[55, 100]] } },
-  { name: 'glow', loop: '--loop-glow', slots: equal(2) },
   { name: 'flame', loop: '--loop-flame', slots: equal(3) },
-  { name: 'spark', loop: '--loop-spark', hidden: true, slots: { a: [[10, 30]], b: [[30, 50]], c: [[50, 70]] } },
-  { name: 'smoke', loop: '--loop-smoke', slots: equal(2) },
-  { name: 'lean', loop: '--loop-lean', slots: { a: [[0, 30], [70, 92]], b: [[30, 70]], c: [[92, 100]] } },
+  { name: 'glow', loop: '--loop-glow', slots: equal(2) },
+  { name: 'rain', loop: '--loop-rain', slots: equal(2) },
+  { name: 'write', loop: '--loop-write', slots: equal(3) },
+  { name: 'peck', loop: '--loop-peck', slots: { a: [[0, 40], [50, 60], [70, 100]], b: [[40, 50], [60, 70]] } },
   { name: 'call', loop: '--loop-call', slots: { a: [[0, 45], [70, 100]], b: [[45, 70]] } },
 ];
 

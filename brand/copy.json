@@ -17,88 +17,88 @@
   ],
   "stages": {
     "idle": {
-      "label": "At the trailhead",
-      "caption": "Nothing on the table. I'm on my rock with a cup of tea. Bring me a decision when you have one."
+      "label": "Free",
+      "caption": "Nothing on the table but the map. Tea's on. Bring me a decision when you have one."
     },
     "framing": {
-      "label": "At the fork",
-      "caption": "I'm writing your question on the signpost. Can it be undone? How much rides on it? That tells us how far to walk."
+      "label": "Writing it down",
+      "caption": "I'm writing your question in one line. Can it be undone? How much rides on it? That tells us how far to walk."
     },
     "brainstorm": {
-      "label": "Laying out the routes",
-      "caption": "I'm chalking every route onto the map, odd ones included. We'll rub most of them out soon."
+      "label": "Drawing the roads",
+      "caption": "I'm drawing every road I can think of, odd ones included. We'll rub most of them out soon."
     },
     "council": {
-      "label": "Rangers on the trail",
-      "caption": "Five rangers are out, each on a different road. They don't talk to each other until they're back."
+      "label": "The five are at it",
+      "caption": "Five rangers at the table, each with a road of their own. They don't compare notes yet."
     },
     "review": {
       "label": "Comparing notes",
-      "caption": "The rangers are back in matching coats. Each one reads the others' notes without knowing whose they are."
+      "caption": "Names off, matching coats on. Each one reads the others' pages without knowing whose they are."
     },
     "verdict": {
       "label": "Marking the road",
-      "caption": "We're round the fire, the rangers and me. I'm sorting where they agree and where they don't, then I'll mark the road I'd take. You still choose."
+      "caption": "The lamp's lit and everyone's round the map. I'm sorting where they agree, then I'll mark the road I'd take. You still choose."
     },
     "waiting": {
       "label": "Your call",
-      "caption": "My advice is on the signpost. The choice is yours, and there's no rush. Tell me what you decide."
+      "caption": "My advice is on the table. The choice is yours, and there's no rush."
     },
     "premortem": {
-      "label": "Up on the hill",
-      "caption": "Say it's six months on and the plan failed. I'm up on the hill, looking for where the bridge washed out."
+      "label": "Looking for the washout",
+      "caption": "Say it's six months on and the plan failed. I'm looking for where the bridge washed out."
     },
     "filing": {
-      "label": "Laying a stone",
-      "caption": "I'm laying a stone for your decision. If it's a rule worth keeping, I'll paint a trail marker beside it."
+      "label": "Marking the stone",
+      "caption": "I'm painting a stone for your decision. If it's a rule worth keeping, I'll paint a marker for the wall too."
     },
     "consulting": {
-      "label": "Checking the stone path",
-      "caption": "Before we argue this one again, I'm checking the stone path. You may have settled it already."
+      "label": "Checking the shelf",
+      "caption": "Before we argue this one again, I'm checking the shelf. You may have settled it already."
     }
   },
-  "stalled": "It's been quiet since {time}. Last stop: {stage}. In your next Claude session I'll offer to pick it up or close it.",
-  "parked": "My advice has been on the signpost since {time}. No hurry. When you decide, tell me in a Claude session.",
-  "examples_idle": "The stones here are made-up examples. Bring me your first real question and we'll lay your first stone.",
+  "stalled": "It's been quiet since {time}. Last stop: {stage}. Ask me again in a chat and I'll pick it up or close it.",
+  "parked": "My advice has been on the table since {time}. No hurry.",
+  "examples_idle": "Bring me your first real question and I'll paint your first stone.",
   "idle_vignettes": {
-    "rock": {
-      "scene": "Bryn on her rock with a cup of tea, a small bird coming and going from the signpost",
-      "caption": "Nothing on the table. I'm on my rock with a cup of tea. Bring me a decision when you have one."
+    "tea": {
+      "scene": "Bryn at her map table with a tin cup of tea, the stove lit and the peaks clear in the window",
+      "caption": "Nothing on the table but the map. Tea's on. Bring me a decision when you have one."
     },
-    "trail": {
-      "scene": "Bryn walking the red trail, deer and a moose grazing far off",
-      "caption": "Nothing on the table, so I'm walking the trail. The deer don't mind. Bring me a decision when you have one."
+    "map": {
+      "scene": "Bryn drawing a new red road on her map with a pencil",
+      "caption": "I'm trying a new road on the map to see where it goes. Bring me a decision when you have one."
     },
-    "kayak": {
-      "scene": "Bryn paddling her kayak down the stream, a heron on the far bank",
-      "caption": "Nothing on the table, so I'm out on the stream. Bring me a decision when you have one. I'll paddle back."
+    "bird": {
+      "scene": "Bryn watching a bluebird eat crumbs on her table",
+      "caption": "The bluebird came for crumbs. I have time. Bring me a decision when you have one."
     }
   },
   "seats": {
     "contrarian": {
       "name": "The Contrarian",
       "short": "Hunts for the flaw in the plan",
-      "prop": "Walks back down the trail"
+      "prop": "One eyebrow up, plum vest"
     },
     "first-principles": {
       "name": "The First Principles Thinker",
       "short": "Asks what you're really trying to solve",
-      "prop": "Kneels at bedrock with a rock hammer"
+      "prop": "Round glasses, ochre vest"
     },
     "expansionist": {
       "name": "The Expansionist",
       "short": "Looks for the bigger upside",
-      "prop": "Holds a map wider than they are"
+      "prop": "White beard, blue vest"
     },
     "outsider": {
       "name": "The Outsider",
       "short": "Comes to it fresh, knowing nothing",
-      "prop": "Sun hat, no map, off the trail"
+      "prop": "Curls and a scarf, sand vest"
     },
     "executor": {
       "name": "The Executor",
       "short": "Asks what you'd do on Monday morning",
-      "prop": "Pack on, one foot on the path"
+      "prop": "Sleeves ready, moss vest"
     }
   },
   "leans": {
@@ -107,64 +107,49 @@
     "split": "In two minds"
   },
   "status": {
-    "in-progress": "On the trail",
+    "in-progress": "Being worked out",
     "waiting": "Your call",
     "decided": "Decided",
     "parked": "Set aside",
-    "abandoned": "Turned back"
+    "abandoned": "Dropped"
   },
   "ui": {
-    "skip": "Skip to the stone path",
-    "nav_trailhead": "Trailhead",
-    "nav_path": "Stone path",
-    "nav_markers": "Trail markers",
-    "table_heading": "On the table",
-    "table_empty": "Nothing on the table.",
-    "step": "Stop {n} of {of}",
-    "since": "Since {time}",
-    "trail_heading": "Trail map",
+    "skip": "Skip to the page",
     "pause_motion": "Pause the scene",
     "play_motion": "Play the scene",
-    "examples_badge": "Examples",
-    "ask_heading": "Bring Bryn a question",
-    "ask_intro": "Your question waits here until you send her up the trail, or for your next Claude session. Nothing runs by itself.",
-    "ask_question_label": "Your question",
+    "ask_question_label": "What are you deciding?",
     "ask_question_placeholder": "Should I move my book club to Thursday evenings?",
     "ask_context_label": "Anything she should know (optional)",
     "ask_context_placeholder": "Three of the five members work late on Mondays.",
-    "ask_button": "Leave it for Bryn",
-    "ask_done": "Left at the trailhead. Send her up the trail below, or say \"Bryn, take up the next question.\" in a Claude session.",
-    "ask_waiting": "Questions waiting: {n}",
+    "ask_done": "Left with Bryn.",
+    "ask_waiting": "Questions waiting: {n}.",
     "ask_too_short": "Write your question in a few words first.",
-    "take_heading": "Or send her up the trail now",
-    "take_note": "She takes the oldest question, frames it and checks the stone path. If it needs the five rangers, she sends them, which is up to eleven model runs. She stops at your call and never lays a stone for you.",
     "take_button": "Take up the next question",
     "take_stop": "Call her back",
-    "take_none": "No questions are waiting. Leave one above first.",
+    "take_none": "No questions are waiting.",
     "take_no_claude": "She needs Claude Code on this computer to go by herself. Until then, ask in a Claude session.",
-    "take_going": "She's out on the trail with your question. Watch the scene above.",
-    "take_done": "She's back. Your question is on the stone path, waiting for your call.",
-    "take_stopped": "Called back. Anything she finished is on the stone path.",
-    "take_failed": "She came back early. The details are in take.log in her data folder.",
-    "path_heading": "The stone path",
-    "path_intro": "Every decision you make here becomes a stone on this path. Open one to read how it was made.",
-    "filter_label": "Show",
+    "take_going": "She's on it. Watch the room.",
+    "take_done": "She's done. Her advice waits for your call.",
+    "take_stopped": "Called back. Anything she finished is with your decisions.",
+    "take_failed": "She came back early. Anything she finished is with your decisions. You can ask again.",
+    "path_heading": "Your decisions",
+    "path_intro": "Each one is a stone on Bryn's shelf. Open it to see how it was made.",
     "filter_all": "All",
-    "search_label": "Search the stone path",
-    "search_placeholder": "A word from the question",
-    "search_hint": "Type to filter the stones. Press Enter to ask Bryn to check.",
-    "path_count": "Stones shown: {n}",
+    "search_label": "Search your decisions",
+    "search_placeholder": "A word from it",
+    "path_count": "Decisions shown: {n}",
     "stop_done": "done",
     "stop_here": "we are here",
-    "consult_button": "Ask Bryn to check",
-    "consult_policy": "A trail marker covers this: {title} ({id}).",
+    "consult_button": "Decided before?",
+    "consult_policy": "You have a rule for this: {title}.",
     "consult_decision": "You've decided something like this before: {question}",
-    "consult_nothing": "No stone or trail marker matches. This is new ground.",
-    "examples_banner": "These stones are made-up examples for someone called Alex, so you can see how it works. They step aside when you bring your first real question.",
-    "path_empty": "No stones match that.",
-    "markers_heading": "Trail markers",
-    "markers_intro": "A trail marker is a choice you made once and want to keep, so the same question gets the same answer.",
-    "markers_empty": "No trail markers yet. One appears here when you keep a decision as a rule.",
+    "consult_open": "You've asked this before: {question}",
+    "consult_nothing": "Nothing like it on the shelf. This is new ground.",
+    "examples_banner": "These are made-up examples for someone called Alex, so you can see how it works. They go when you bring your first real question.",
+    "path_empty": "Nothing matches that.",
+    "markers_heading": "Your rules",
+    "markers_intro": "A choice you made once and want to keep, so the same question gets the same answer.",
+    "markers_empty": "No rules yet. When you keep a decision as a rule, its marker hangs here.",
     "marker_when": "When it applies",
     "marker_do": "What to do",
     "marker_escalate": "When to stop and think again",
@@ -174,7 +159,6 @@
     "page_prev": "Previous page",
     "page_next": "Next page",
     "page_of": "Page {n} of {of}",
-    "report_link": "Open the full report (new tab)",
     "report_council": "Open the council's full report (new tab)",
     "report_premortem": "Open the premortem's full report (new tab)",
     "seats_heading": "Where the five rangers stood",
@@ -192,7 +176,41 @@
     "stakes_low": "Low stakes",
     "advice_note": "Advice from five viewpoints of one AI model. The decision is yours.",
     "loading": "Loading",
-    "error_load": "Can't reach Bryn's server. Check it's running on this computer, then reload the page.",
-    "footer": "Bryn runs on this computer only. What you tell her stays in {where}."
+    "error_load": "Can't reach Bryn. Her page starts with the office; try again in a minute.",
+    "footer": "Your questions and decisions are kept on this computer. Claude reads them when Bryn works.",
+    "nav_ask": "Ask Bryn",
+    "nav_decisions": "Decisions",
+    "nav_rules": "Rules",
+    "now_free": "Free",
+    "now_lost": "Not answering",
+    "ask_now": "Ask Bryn now",
+    "ask_later": "Leave it for later",
+    "ask_another": "Leave another question",
+    "ask_note": "A big one takes all five rangers, up to eleven model runs. She stops at your call.",
+    "ask_note_no_claude": "Bryn can't start by herself here, because Claude Code is not on this computer. Leave the question and take it up with her in a chat.",
+    "ask_oldest": "She takes the oldest of your {n} questions first.",
+    "take_one": "Start the question that waits",
+    "take_many": "Start the oldest of {n} questions",
+    "calls_heading": "Waiting for your call",
+    "call_open": "Read her advice",
+    "how_heading": "How she works it through",
+    "how_1": "Writes it down",
+    "how_1_line": "One plain question. If you can undo it easily, she says just decide.",
+    "how_2": "Asks the five",
+    "how_2_line": "Five rangers weigh it, each alone, then read each other's pages with the names off.",
+    "how_3": "Looks for the washout",
+    "how_3_line": "Say it failed. She finds where, before you set out.",
+    "how_4": "Hands it to you",
+    "how_4_line": "You make the call. She keeps it, so you never argue it twice.",
+    "lately_heading": "Lately decided",
+    "see_all": "See all decisions",
+    "examples_rules": "These are made-up examples for someone called Alex. They go when you bring your first real question.",
+    "kept_as_rule": "Kept as a rule",
+    "call_heading": "Your call",
+    "call_line": "What did you decide?",
+    "call_placeholder": "In your own words.",
+    "call_save": "Save my decision",
+    "call_aside": "Set it aside",
+    "call_short": "Write what you decided first."
   }
 }
