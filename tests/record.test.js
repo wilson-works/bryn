@@ -54,6 +54,20 @@ test('bad values are refused before anything is written', (t) => {
   assert.equal(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'), was);
 });
 
+test('the call given on her page is kept in the person\'s own words, or set aside, and only when one is waited for', (t) => {
+  const h = tempCfg();
+  t.after(h.cleanup);
+  const { id, dir } = record.create(h.cfg, 'Repair the bike or buy one?', {});
+  assert.throws(() => record.decide(h.cfg, id, 'Repair it.'), /not waiting for your call/);
+  record.update(h.cfg, id, { status: 'waiting', verdict: 'Repair it.' });
+  record.decide(h.cfg, id, '', { aside: true });
+  assert.equal(read(dir).status, 'parked');
+  record.decide(h.cfg, id, 'I repair it on Saturday.');
+  assert.equal(read(dir).status, 'decided');
+  assert.equal(read(dir).outcome, 'I repair it on Saturday.');
+  assert.match(fs.readFileSync(path.join(dir, 'decision.md'), 'utf8'), /"I repair it on Saturday\."/);
+});
+
 test('an id outside the decisions folder is refused', (t) => {
   const h = tempCfg();
   t.after(h.cleanup);

@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * tests/vignettes.test.js — the living trailhead (v4): which idle vignette shows and when it changes
- * (dashboard/public/vignettes.js), the three vignette scenes and the campfire, and the motion rules every scene keeps:
+ * tests/vignettes.test.js — her lookout (v5): which idle picture shows and when it changes
+ * (dashboard/public/vignettes.js), the twelve scenes in the one room, and the motion rules every scene keeps:
  * each anim-* hook has a rule and keyframes in app.css, no animated element carries a transform attribute, Pause and
  * reduced motion stop all of it, and no loop runs fast enough to flash.
  */
@@ -25,20 +25,20 @@ const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
 
 /* ------------------------------------------------------------------ which vignette, and when */
 
-test('three vignettes, the rock among them, changing every few minutes', () => {
-  assert.deepEqual(V.VIGNETTES, ['idle', 'idle-trail', 'idle-kayak']);
+test('three vignettes, the tea among them, changing every few minutes', () => {
+  assert.deepEqual(V.VIGNETTES, ['idle', 'idle-map', 'idle-bird']);
   assert.equal(V.STILL, 'idle');
   assert.ok(V.ROTATE_MS >= 60000 && V.ROTATE_MS <= 600000, `ROTATE_MS ${V.ROTATE_MS}`);
 });
 
-test('the first vignette is random, can be asked for by name, and is always the rock for reduced motion', () => {
+test('the first vignette is random, can be asked for by name, and is always the tea for reduced motion', () => {
   assert.equal(V.first({ rand: () => 0 }), 'idle');
-  assert.equal(V.first({ rand: () => 0.5 }), 'idle-trail');
-  assert.equal(V.first({ rand: () => 0.999 }), 'idle-kayak');
-  assert.equal(V.first({ rand: () => 1 }), 'idle-kayak', 'a rand() of exactly 1 stays in range');
-  assert.equal(V.first({ wanted: 'kayak', rand: () => 0 }), 'idle-kayak');
-  assert.equal(V.first({ wanted: 'nonsense', rand: () => 0.5 }), 'idle-trail');
-  for (const r of [0, 0.4, 0.99]) assert.equal(V.first({ reduced: true, wanted: 'trail', rand: () => r }), 'idle');
+  assert.equal(V.first({ rand: () => 0.5 }), 'idle-map');
+  assert.equal(V.first({ rand: () => 0.999 }), 'idle-bird');
+  assert.equal(V.first({ rand: () => 1 }), 'idle-bird', 'a rand() of exactly 1 stays in range');
+  assert.equal(V.first({ wanted: 'bird', rand: () => 0 }), 'idle-bird');
+  assert.equal(V.first({ wanted: 'nonsense', rand: () => 0.5 }), 'idle-map');
+  for (const r of [0, 0.4, 0.99]) assert.equal(V.first({ reduced: true, wanted: 'map', rand: () => r }), 'idle');
 });
 
 test('the next vignette is never the one showing, and both others come up', () => {
@@ -65,7 +65,7 @@ test('the picture changes on its own only at idle, visible, playing, and without
 });
 
 test('each vignette has its copy key, a name for the picture and Bryn\'s line in her voice', () => {
-  assert.deepEqual(V.VIGNETTES.map(V.key), ['rock', 'trail', 'kayak']);
+  assert.deepEqual(V.VIGNETTES.map(V.key), ['tea', 'map', 'bird']);
   for (const v of V.VIGNETTES) {
     const c = copy.idle_vignettes[V.key(v)];
     assert.ok(c && c.scene && c.caption, v);
@@ -106,9 +106,9 @@ const SCENE_RULES = (svg, name) => {
 
 test('the three vignette scenes keep the scene contract and move', () => {
   const hooks = {
-    idle: ['anim-rock-a', 'anim-rock-b', 'anim-rock-c', 'anim-steam-a', 'anim-perch-a', 'anim-sway-a', 'anim-fly', 'anim-flap-a'],
-    'idle-trail': ['anim-walk-a', 'anim-walk-b', 'anim-walk-c', 'anim-walk-d', 'anim-walk-e', 'anim-walk-f', 'anim-walk-g', 'anim-walk-h', 'anim-drift-near', 'anim-drift-mid', 'anim-fly'],
-    'idle-kayak': ['anim-row-a', 'anim-row-b', 'anim-row-c', 'anim-row-d', 'anim-row-e', 'anim-row-f', 'anim-drift-water', 'anim-heron-a', 'anim-leap-a'],
+    idle: ['anim-calm-a', 'anim-calm-b', 'anim-calm-c', 'anim-steam-a', 'anim-flame-a'],
+    'idle-map': ['anim-calm-a', 'anim-write-a', 'anim-write-b', 'anim-write-c', 'anim-steam-a', 'anim-flame-a'],
+    'idle-bird': ['anim-calm-a', 'anim-peck-a', 'anim-peck-b', 'anim-steam-a', 'anim-flame-a'],
   };
   for (const v of V.VIGNETTES) {
     const svg = read(`art/${v}.svg`);
@@ -117,48 +117,55 @@ test('the three vignette scenes keep the scene contract and move', () => {
   }
 });
 
-test('the verdict is a campfire at the fork: fire, six figures, her hand giving the call, the signpost still there', () => {
+test('the verdict is an evening in the lookout: the lamp lit, the five beside her, her finger on the red road', () => {
   const svg = read('art/verdict.svg');
   SCENE_RULES(svg, 'verdict');
-  assert.match(svg, /<title>[^<]*fire[^<]*<\/title>/i);
-  for (const h of ['anim-flame-a', 'anim-flame-c', 'anim-spark-a', 'anim-smoke-a', 'anim-glow-a', 'anim-call-a', 'anim-call-b']) assert.match(svg, new RegExp(`class="[^"]*\\b${h}\\b`), h);
-  assert.equal((svg.match(/class="[^"]*\banim-lean-a\b/g) || []).length, 5, 'five rangers lean in');
-  assert.match(svg, /#C8432F/i, 'the red board and her red trail');
+  assert.match(svg, /<title>[^<]*lamp lit[^<]*<\/title>/i);
+  for (const h of ['anim-glow-a', 'anim-glow-b', 'anim-call-a', 'anim-call-b']) assert.match(svg, new RegExp(`class="[^"]*\\b${h}\\b`), h);
+  for (let i = 1; i <= 5; i++) assert.match(svg, new RegExp(`class="anim-calm-a phase-${i}"`), `ranger ${i} is there, in their own time`);
+  assert.match(svg, /#C8432F/i, 'the road she would take is red');
 });
 
-/* ------------------------------------------------------------------ the house style (the owner, 2026-11-29: "redesign brynn up to the wilso works standard with her fellow park rangers (the council) and the art style matches Sadie and Aaron, And Nick, and Louise"; 2026-11-06: her council "higher ranking trail park rangers") */
+test('every scene is the one room: the stove, the window and the wall are the same drawing', () => {
+  for (const n of ART) {
+    const svg = read(`art/${n}`);
+    for (const part of ['id="bl-pane"', 'id="bl-wall"', 'anim-flame-a', 'anim-steam-a']) assert.ok(svg.includes(part), `${n} has ${part}`);
+  }
+});
 
-const CAST = require('../tools/figure/cast.mjs');
+/* ------------------------------------------------------------------ the house style (the owner, 2026-12-23: "She is pretty
+   weird looking from every angle and her scenes feel like opus 4.8 made them. The entire Bryn dashboard is up for redesign overhaul") */
+
+const PEOPLE = require('../tools/figure/people.mjs');
 const RIG = require('../tools/figure/rig.mjs');
-const HEAD_D = CAST.HEAD;
+const HEAD_D = PEOPLE.HEAD;
 
-test('every picture is drawn on the shared figure rig: the house head, soft contact shadows, flat fills, no gradients', () => {
+test('every picture is drawn on the shared figure rig, front on, with no patterns, filters or blurs', () => {
   assert.equal(HEAD_D, RIG.HEAD, 'the head is the rig head Sadie and Aaron share');
   for (const n of ART) {
     const svg = read(`art/${n}`);
     assert.ok(svg.includes(`d="${HEAD_D}"`), `${n} has a figure on the house head model`);
-    assert.ok(/<ellipse [^>]*fill="#2A1D14" opacity="\.[23]"/.test(svg), `${n}: a soft contact shadow`);
-    assert.ok(!/<linearGradient|<radialGradient|<pattern|<filter|feGaussianBlur|<mask/.test(svg), `${n}: flat fills, no gradients, patterns or blurs`);
+    assert.ok(!/<pattern|<filter|feGaussianBlur|<mask/.test(svg), `${n}: no patterns, filters or blurs`);
   }
 });
 
-test('the rangers are told apart at a glance: their own colour, their own face, gold rank; the review hides all of it', () => {
+test('the rangers are told apart at a glance: their own colour and their own face; the review hides the colours', () => {
   const keys = ['contrarian', 'first-principles', 'expansionist', 'outsider', 'executor'];
+  assert.deepEqual(Object.keys(PEOPLE.RANGERS), keys);
   const looks = new Set();
+  const council = read('art/council.svg');
+  const review = read('art/review.svg');
   for (const k of keys) {
-    const who = CAST.RANGERS[k];
-    const g = CAST.figure(who, { face: {} });
-    assert.ok((g.match(/fill="#FFFDF9"/g) || []).length >= 2, `${k}: two eye whites`);
-    assert.ok((g.match(/<circle cx="-3\.2" cy="-3\.4" r="2\.6" fill="#fff"\/>/g) || []).length >= 2, `${k}: a catch-light in each eye`);
+    const who = PEOPLE.RANGERS[k];
+    const g = PEOPLE.body(who, { face: {} });
     assert.match(g, new RegExp(who.C.mouth), `${k}: a mouth`);
-    assert.match(g, new RegExp(CAST.GOLD.base), `${k}: the gold of a senior ranger`);
-    assert.match(g, new RegExp(CAST.ROLE[k].base), `${k}: wears their own colour`);
+    assert.match(g, new RegExp(who.vest.base), `${k}: wears their own colour`);
     assert.ok(!g.includes('#C8432F'), `${k}: no red: red is Bryn's`);
-    looks.add([who.C.skin, who.hair, who.beard, who.moustache, who.glasses, who.hatKind].join('|'));
+    looks.add([who.C.skin, who.C.hair, who.cut, who.beard, who.moustache, who.glasses].join('|'));
+    assert.ok(council.includes(who.vest.base), `${k} sits at the table in their own colour`);
+    assert.ok(council.split(who.vest.base).length > review.split(who.vest.base).length, `${k}: the review hides the colour`);
   }
   assert.equal(looks.size, 5, 'five different people, not one face five times');
-  const anon = CAST.figure(CAST.anonymous(CAST.RANGERS.contrarian), { face: {} });
-  assert.ok(!new RegExp(CAST.ROLE.contrarian.base).test(anon) && !new RegExp(CAST.GOLD.base).test(anon), 'the review hides colour and rank');
   for (const n of ['council', 'review', 'verdict']) {
     const title = read(`art/${n}.svg`).match(/<title>[^<]*/)[0];
     assert.match(title, /senior trail rangers/, `${n}: the council are senior trail rangers`);
@@ -194,7 +201,7 @@ const tokenSeconds = (name) => { const m = new RegExp(`--${name}:\\s*([\\d.]+)(m
 const BEAT = 0.4;
 
 test('a pose is a whole drawing: every frame set in the table covers its loop once and holds each drawing a beat or longer', () => {
-  assert.ok(CSSGEN.SETS.length >= 20);
+  assert.ok(CSSGEN.SETS.length >= 8);
   for (const s of CSSGEN.SETS) {
     const loop = tokenSeconds(s.loop.slice(2));
     const spans = Object.values(s.slots).flat().sort((a, b) => a[0] - b[0]);
@@ -202,7 +209,7 @@ test('a pose is a whole drawing: every frame set in the table covers its loop on
     for (const [a, b] of spans) assert.ok(((b - a) / 100) * loop >= BEAT - 1e-9, `${s.name}: a drawing held for ${(((b - a) / 100) * loop).toFixed(2)} s`);
     if (!s.hidden) {
       const covered = spans.reduce((n, [a, b]) => n + (b - a), 0);
-      assert.ok(Math.abs(covered - 100) < 0.01 || s.name === 'calm' || s.name === 'perch', `${s.name}: a gap where no drawing shows (${covered}%)`);
+      assert.ok(Math.abs(covered - 100) < 0.01, `${s.name}: a gap where no drawing shows (${covered}%)`);
     }
   }
 });
@@ -213,7 +220,6 @@ test('the frames in each scene match the table: the first is the still, the rest
     const svg = read(`art/${n}`);
     for (const m of svg.matchAll(/<g class="([^"]*\banim-([a-z]+)-([a-h])\b[^"]*)"([^>]*)>/g)) {
       const [, , set, frame, rest] = m;
-      if (set === 'drift') continue;
       assert.ok(sets[set], `${n}: ${set} is not in the table`);
       assert.ok(sets[set].slots[frame], `${n}: ${set}-${frame} is not in the table`);
       const first = frame === 'a';
@@ -223,26 +229,15 @@ test('the frames in each scene match the table: the first is the still, the rest
   }
 });
 
-test('the ground moves in step with her feet: a step of ground per frame of the walk, and the water a beat a step', () => {
-  const walk = tokenSeconds('loop-walk') / 8;
-  assert.ok(Math.abs(walk - BEAT) < 1e-9);
-  assert.ok(Math.abs(tokenSeconds('drift-near') / 90 - walk) < 1e-9, '90 steps of 7.5 px at one step per frame');
-  assert.ok(Math.abs(tokenSeconds('drift-mid') / 270 - walk) < 1e-9);
-  assert.ok(Math.abs(tokenSeconds('drift-water') / 16 - BEAT) < 1e-9);
-  assert.match(css, /anim-drift-near \{ animation: drift-near var\(--drift-near\) steps\(90\) infinite; \}/);
-  assert.match(css, /@keyframes drift-near \{ to \{ transform: translateX\(-675px\); \} \}/, '90 steps of 7.5 px');
-  assert.ok(Math.abs(tokenSeconds('loop-row') / 6 - BEAT) < 1e-9, 'six frames of paddling at a beat each');
-});
-
 test('the generated block in app.css is the table: nothing hand-edited', () => {
   const a = css.indexOf('/* BEGIN scene frames');
   const b = css.indexOf('/* END scene frames */') + '/* END scene frames */'.length;
   assert.equal(css.slice(a, b).replace(/\r/g, ''), CSSGEN.block());
 });
 
-test('nothing slides or spins: no scene rule turns, scales or fades a figure, only swaps frames, steps the ground or steps a bird', () => {
+test('nothing slides or spins: no scene rule turns, scales or fades a figure, only swaps frames', () => {
   const motion = css.slice(css.indexOf('scene motion (anim-*'), css.indexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.ok(!/rotate\(|scale\(|skew|translateY|ease-in-out|linear infinite/.test(motion.replace(/fly-fade[^\n]*/g, '')), 'a figure is swapped, not tweened');
+  assert.ok(!/rotate\(|scale\(|skew|translateY|ease-in-out|linear infinite/.test(motion), 'a figure is swapped, not tweened');
   for (const m of motion.matchAll(/^\.scene \.anim-[a-z-]+ \{ animation: [^;]+;/gm)) assert.match(m[0], /step-end|steps\(\d+\)/, m[0]);
 });
 
@@ -250,7 +245,7 @@ test('nothing slides or spins: no scene rule turns, scales or fades a figure, on
 test('every anim-* hook in every scene has a rule and keyframes in app.css', () => {
   const used = new Set();
   for (const n of ART) for (const m of read(`art/${n}`).matchAll(/class="([^"]+)"/g)) for (const c of m[1].split(/\s+/)) if (c.startsWith('anim-')) used.add(c);
-  assert.ok(used.size > 20, `only ${used.size} hooks`);
+  assert.ok(used.size > 15, `only ${used.size} hooks`);
   const frames = new Set([...css.matchAll(/@keyframes\s+([a-z0-9-]+)/g)].map((m) => m[1]));
   for (const c of used) {
     const rule = new RegExp(`\\.scene \\.${c}\\s*\\{([^}]*)\\}`).exec(css);
@@ -282,9 +277,9 @@ test('Pause and reduced motion stop every scene motion, and the still is a compl
   for (const n of ART) assert.ok(/\banim-[a-z]+-a\b/.test(read(`art/${n}`)), `${n} has a first drawing`);
 });
 
-test('no scene loop is fast enough to flash (SC 2.3.1): every loop and drift token is at least 0.4 s', () => {
-  const loops = [...tokens.matchAll(/--(loop|drift)-[a-z-]+:\s*([\d.]+)(m?s)/g)];
-  assert.ok(loops.length > 25);
+test('no scene loop is fast enough to flash (SC 2.3.1): every loop token is at least 0.4 s', () => {
+  const loops = [...tokens.matchAll(/--(loop)-[a-z-]+:\s*([\d.]+)(m?s)/g)];
+  assert.ok(loops.length >= 8);
   for (const m of loops) {
     const s = Number(m[2]) / (m[3] === 'ms' ? 1000 : 1);
     assert.ok(s >= 0.4, `${m[0]} is faster than the flash limit allows for comfort`);
@@ -298,7 +293,7 @@ test('the server serves the vignette script and scenes', async (t) => {
   await new Promise((r) => server.once('listening', r));
   t.after(() => new Promise((r) => server.close(() => { h.cleanup(); r(); })));
   const port = server.address().port;
-  for (const p of ['/vignettes.js', '/art/idle.svg', '/art/idle-trail.svg', '/art/idle-kayak.svg', '/art/verdict.svg']) {
+  for (const p of ['/vignettes.js', '/art/idle.svg', '/art/idle-map.svg', '/art/idle-bird.svg', '/art/verdict.svg']) {
     const r = await request(port, { path: p });
     assert.equal(r.status, 200, p);
   }

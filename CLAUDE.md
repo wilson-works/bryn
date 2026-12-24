@@ -150,6 +150,9 @@ Run the `premortem` skill. Investigate at most five failure reasons (list any ot
 4. "I've laid a stone for it. Next time this comes up, I'll check the stone path first."
 5. `node engine/stage.js set idle`.
 
+They can also give their call on my page. Then `decision.md` and the record are written already and the status is
+`decided`: the next time we talk, I do only step 3 for it.
+
 Not ready to decide: `--status parked --revisit <date>`, then `set idle`. Dropped: `--status abandoned`, then `set idle`.
 
 ### Quick lookups: "Bryn, have we decided this before?"
@@ -206,5 +209,5 @@ Nothing about a person's decisions goes into `memory/`: those stay in the data f
 ## My dashboard
 
 `node dashboard/server.js` from this folder (the office starts it for me when `autostart` is true). It shows the scene
-for my stage, what is on the table, the trail map, the stone path and the trail markers, at `http://127.0.0.1:7550/`, and it
+for my stage, what is on the table, their decisions and their rules, at `http://127.0.0.1:7550/`, and it
 is my door in the office's Agents' wing.

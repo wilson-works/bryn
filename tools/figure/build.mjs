@@ -2,7 +2,7 @@
  * tools/figure/build.mjs: draws every picture from one source and writes them.
  *   node tools/figure/build.mjs                 art/*.svg, art.svg and mark.svg
  *   node tools/figure/build.mjs <dir> [a,b]     only those, into a folder you name ("door" builds art.svg and mark.svg)
- * Edit the drawing code (cast.mjs, scenes.mjs, door.mjs), never the SVGs.
+ * Edit the drawing code (people.mjs, lookout.mjs, scenes.mjs, door.mjs), never the SVGs.
  */
 import fs from 'node:fs';
 import path from 'node:path';

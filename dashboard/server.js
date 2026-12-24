@@ -25,6 +25,7 @@
  *   GET  /api/decision/<id>                  one decision, its pages and its reports
  *   GET  /api/decision/<id>/page/<n>         { n, name, stage, file, markdown }
  *   GET  /api/decision/<id>/report/<file>    a skill's HTML report, sandboxed
+ *   POST /api/decision/<id>/call { words } or { aside: true }   the person's call, kept in their own words
  *   GET  /api/policies                       { examples, policies: [...], records: [...] }
  *   POST /api/consult  { q }                 { policy, decision, matches }; the stage goes to consulting
  *   POST /api/ask      { question, context } { queued: n }: left at the trailhead for the next session
@@ -42,6 +43,7 @@ const HOME = path.join(__dirname, '..');
 const config = require('../engine/config');
 const stage = require('../engine/stage');
 const decisions = require('../engine/decisions');
+const record = require('../engine/record');
 const asks = require('../engine/asks');
 const take = require('../engine/take');
 
@@ -52,7 +54,10 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.png': 'image/png',
 };
 const MAX_BODY = 16 * 1024;
-const PAGE_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+/** Who may show this page in a frame: the Workspace on this same computer, by the way in it was opened by. `host` is one
+ *  the server already answers to: this computer itself, or its own name on the private link. Nobody else ever. */
+const framers = (host) => (/^(localhost|127\.0\.0\.1)$/.test(host) ? 'http://localhost:*' : `https://${host}`);
+const pageCsp = (host) => `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${framers(host)}`;
 const SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 const REPORT_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'";
 
@@ -69,10 +74,13 @@ function hostsAllowed(m, phoneHost) {
 }
 
 function send(res, code, body, type, extra) {
-  res.writeHead(code, Object.assign({
+  const headers = Object.assign({
     'Content-Type': type || 'text/plain; charset=utf-8', 'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
-  }, extra || {}));
+  }, extra || {});
+  // Her page says itself who may frame it (framers); the older header knows only "nobody".
+  if (/frame-ancestors http/.test(headers['Content-Security-Policy'] || '')) delete headers['X-Frame-Options'];
+  res.writeHead(code, headers);
   res.end(body);
 }
 
@@ -86,10 +94,12 @@ function plainFileIn(dir, name) {
   try { return fs.lstatSync(file).isFile() ? file : null; } catch (_) { return null; }
 }
 
+const hostOf = (req) => String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+
 function serveFile(res, file, head) {
   const type = TYPES[path.extname(file).toLowerCase()];
   if (!type) { send(res, 404, 'not found'); return; }
-  const extra = type.startsWith('text/html') ? { 'Content-Security-Policy': PAGE_CSP }
+  const extra = type.startsWith('text/html') ? { 'Content-Security-Policy': pageCsp(hostOf(res.req)) }
     : (type === 'image/svg+xml' ? { 'Content-Security-Policy': SVG_CSP } : {});
   send(res, 200, head ? undefined : fs.readFileSync(file), type, extra);
 }
@@ -166,12 +176,22 @@ async function api(req, res, url, cfg) {
       return json(res, 200, r);
     } catch (e) { return json(res, e.status || 500, { error: e.message, reason: e.reason || null }); }
   }
-  if (req.method === 'POST' && (p === '/api/consult' || p === '/api/ask')) {
+  m = /^\/api\/decision\/([a-z0-9-]{12,82})\/call$/.exec(p);
+  if (req.method === 'POST' && (m || p === '/api/consult' || p === '/api/ask')) {
     if (!/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) {
       return json(res, 415, { error: 'Send JSON (Content-Type: application/json).' });
     }
     let body;
     try { body = await readBody(req); } catch (e) { return json(res, e.code || 400, { error: e.message }); }
+    if (m) {
+      try {
+        const r = record.decide(cfg, m[1], body.words, { aside: body.aside === true });
+        decisions.clearCache();
+        const now = stage.current(cfg.stageFile);
+        if (now.stage === 'waiting' && now.decision === m[1]) stage.set(cfg.stageFile, 'idle');
+        return json(res, 200, { id: r.id, status: r.meta.status, outcome: r.meta.outcome });
+      } catch (e) { return json(res, 400, { error: e.message }); }
+    }
     if (p === '/api/consult') {
       const q = String(body.q == null ? '' : body.q).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
       if (q.length < 3) return json(res, 400, { error: 'Say what you are deciding, in a few words.' });

@@ -19,12 +19,13 @@ advice. You decide.
 ## Who speaks
 
 - Captions and door jokes: Bryn, in the first person. "I'm checking the stone path."
-- Labels, buttons and headings: plain words, no voice. "Search the stone path." "Can be undone."
+- Labels, buttons and headings: plain words, no voice. "Your decisions." "Can be undone." Never a trail word on a button.
 - The five rangers are roles. They never get personal names.
 
 ## The stone path
 
-- As a heading: "The stone path". In running text: "the stone path", lowercase.
+- On her page the heading is "Your decisions", and the stones stand on her shelf. When she talks she may still say "the
+  stone path", lowercase.
 - The verb is "lay a stone". Not "file to", not "add to the pile", not "stack". Stones lie in a line along the
   path, never in a pile.
 - A stone is one decision. A trail marker is a rule you keep. Keep the two apart.
