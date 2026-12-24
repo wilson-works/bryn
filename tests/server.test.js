@@ -40,7 +40,10 @@ test('the page, its script and a scene are served, with a strict policy on the p
   const page = await request(port, { path: '/' });
   assert.equal(page.status, 200);
   assert.match(page.headers['content-security-policy'], /script-src 'self'/);
-  assert.equal(page.headers['x-frame-options'], 'DENY');
+  // The Workspace on this computer may show her page; every other answer of hers still says nobody.
+  assert.match(page.headers['content-security-policy'], /frame-ancestors http:\/\/localhost:\*$/);
+  assert.equal(page.headers['x-frame-options'], undefined);
+  assert.equal((await request(port, { path: '/api/stage' })).headers['x-frame-options'], 'DENY');
   assert.equal((await request(port, { path: '/app.js' })).status, 200);
   assert.equal((await request(port, { path: '/art/council.svg' })).status, 200);
   assert.equal((await request(port, { path: '/brand/copy.json' })).status, 200);
@@ -101,4 +104,12 @@ test('POST rules: JSON only, an object, at most 16 KB, and a real question', asy
   assert.equal((await request(port, { method: 'POST', path: '/api/ask', body: { question: 'hi' } })).status, 400);
   assert.equal((await request(port, { method: 'POST', path: '/api/consult', body: { q: '' } })).status, 400);
   assert.equal((await request(port, { method: 'DELETE', path: '/api/asks' })).status, 405);
+});
+
+test('a call on an example is refused and writes nothing, and the page asks for its words first', async (t) => {
+  const { port } = await up(t);
+  const list = (await request(port, { path: '/api/decisions' })).json;
+  const path = `/api/decision/${list.decisions[0].id}/call`;
+  assert.equal((await request(port, { method: 'POST', path, body: { words: 'Repair it.' } })).status, 400);
+  assert.equal((await request(port, { method: 'POST', path, body: 'words=x', type: 'text/plain' })).status, 415);
 });

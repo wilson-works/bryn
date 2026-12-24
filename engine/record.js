@@ -152,6 +152,23 @@ function update(cfg, id, fields, merge) {
   return { id, dir, meta };
 }
 
+/**
+ * The person's call, typed on her page: kept in their own words, the same two writes as the runbook's filing step
+ * (decision.md, then the record). Only a decision that waits for a call, or was set aside, takes one.
+ */
+function decide(cfg, id, words, opts) {
+  const o = opts || {};
+  const dir = folder(cfg, id);
+  const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8').replace(/^\uFEFF/, ''));
+  if (!['waiting', 'parked'].includes(meta.status)) refuse('This one is not waiting for your call.');
+  if (o.aside) return update(cfg, id, { status: 'parked' });
+  const said = text(words, 300, 'Your decision');
+  const page = `# The decision\n\n*In their own words, ${today(o.date)}, on Bryn's page.*\n\n"${said}"\n`;
+  const file = path.join(dir, 'decision.md');
+  if (fs.existsSync(file)) fs.appendFileSync(file, `\n${page}`, 'utf8'); else fs.writeFileSync(file, page, 'utf8');
+  return update(cfg, id, { status: 'decided', outcome: said });
+}
+
 /* ------------------------------------------------------------------ the command line */
 
 const FLAGS = { '--door': 'door', '--stakes': 'stakes', '--planned': 'planned', '--options': 'options', '--status': 'status',
@@ -202,4 +219,4 @@ function main(argv, opts) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { create, update, slug, check, checkMerge, main, STATUSES };
+module.exports = { create, update, decide, slug, check, checkMerge, main, STATUSES };

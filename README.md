@@ -32,12 +32,12 @@ never makes the decision for you, never acts on it, and never gives legal, medic
 
 A page on your own computer (`http://127.0.0.1:7550/`) with:
 
-- **The trailhead**: a scene for what she is doing right now, what is on the table, and the trail map of the stops
-  ahead. You can leave her a question there for your next Claude session.
-- **The stone path**: every decision as a stone. Filter them, search them, or ask Bryn to check whether you have decided
-  something like it before. Open a stone to read its pages: the question, the options, the council, the premortem and
+- **Ask Bryn**: her room, showing what she is doing right now, and one box: "What are you deciding?" Ask her now, or leave it
+  for later. What waits for your call stands under it, and you can give your call right there.
+- **Decisions**: every decision as a stone. Filter them, search them, or press "Decided before?" to see whether you settled
+  something like it already. Open a stone to read its pages: the question, the options, the council, the premortem and
   what you decided.
-- **The trail markers**: your standing rules, each with when it applies, what to do, and when to stop and think again.
+- **Rules**: your standing rules, each with when it applies, what to do, and when to stop and think again.
 
 A fresh install shows invented examples (a person called Alex) until your first real question lands.
 

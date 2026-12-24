@@ -14,6 +14,9 @@ Corrected 2026-11-22 to match the code as released in 1.1.0: the scene table in 
 section 3, the requests and the write list in section 6, and the file list in section 7. The rest was not checked
 again on this date; it was last edited for release 1.0.0 on 2026-11-07.
 
+Changed 2026-12-23, the owner's word: "The entire Bryn dashboard is up for redesign overhaul." Section 2 (the character,
+the world, the rangers, the look), the page in section 6 and the art rows of section 7 describe the new Bryn.
+
 ## 1. The skill set, and why this one
 
 The brief: "another simple generic and already built set of skills that could be another agent." Taken or private
@@ -42,54 +45,38 @@ from its pinned pack.
 blind, looks six months ahead for where the plan breaks, and files the call so it is never argued twice. A chatbot
 gives you one voice, and it tends to agree with you.
 
-**The character.** Bryn, a mountain guide in her forties: weathered, calm, practical. A red rain shell, a wide-brimmed
-hat, a coiled rope over one shoulder, a walking pole. "Bryn" is Welsh for hill, which is where she goes to look ahead.
-She is Louise's opposite on every count: outdoors, daylight, on the move, stone instead of paper.
+**The character.** Bryn, a mountain guide in her forties: calm, warm, practical. A red vest over a cream jumper, chestnut
+hair in a braid, no hat indoors. "Bryn" is Welsh for hill. She works from a mountain lookout with a stove, a map table and
+a wide window on the peaks. She is Louise's opposite: maps and weather instead of books and quiet.
 
-**The world, stage by stage.**
+**The world, stage by stage.** One room, so you always know where you are.
 
 | Stage | What the skill does | What you see |
 |---|---|---|
-| `idle` | Nothing on the table | One of three living vignettes (`art/README.md` section 5), changing every few minutes: Bryn on her rock with a tin cup while a small bird lands on the signpost; walking her red trail with a deer grazing far off; paddling her kayak down the stream past a heron |
-| `framing` | The question is framed: what it is, can it be undone, how much is at stake | Bryn at the signpost, writing the question in her notebook |
-| `brainstorm` | Options generated, then clustered and shortlisted | Bryn kneeling at a flat rock, sketching three routes on a trail map |
-| `council` | Five advisors answer independently | Five rangers, each walking out along a different road from the fork |
-| `review` | Anonymous peer review | The five in matching grey-blue from hat to boots, each holding up a sheet: five identical figures, the anonymity visible |
-| `verdict` | The chair's synthesis: agree, clash, blind spots, the call, the first step | At dusk, Bryn and the five rangers round a campfire at the fork, the rangers leaning in as she gives the call; the signpost's red board points up the road she recommends |
-| `waiting` | The advice is in; the decision is yours | Bryn leaning on her pole beside the signpost, its red board pointing up the trail |
-| `premortem` | "Six months from now this failed. Why?" | Bryn on the hilltop, hand shading her eyes, looking far down the chosen trail at a washed-out bridge |
-| `filing` | The decision goes in the log; a standing policy, when it qualifies | Bryn kneeling on the trail, laying a stone |
-| `consulting` | A lookup in the log before deciding again | Bryn at a cairn of old stones, one hand on it, holding its top stone up to read its mark |
+| `idle` | Nothing on the table | One of three pictures, changing every few minutes: her tea, a new road on the map, a bluebird after crumbs |
+| `framing` | The question is framed: what it is, can it be undone, how much is at stake | Bryn writing the question on a pad |
+| `brainstorm` | Options generated, then clustered and shortlisted | Bryn drawing five roads on the map in five colours |
+| `council` | Five advisors answer independently | The five rangers along the table, each writing alone |
+| `review` | Anonymous peer review | The five in matching grey, each reading a page with no name |
+| `verdict` | The chair's synthesis: agree, clash, blind spots, the call, the first step | Evening, the lamp lit: Bryn shows the road she would take, the five beside her |
+| `waiting` | The advice is in; the decision is yours | Bryn, her hand open toward a small signpost with a red board |
+| `premortem` | "Six months from now this failed. Why?" | Rain on the window; her finger by a bridge that washed out |
+| `filing` | The decision goes in the log; a standing policy, when it qualifies | Bryn painting a red mark on a stone |
+| `consulting` | A lookup in the log before deciding again | Bryn holding an old marked stone over her open log |
 
-**The five rangers.** Five senior trail rangers, older and friendly (silver hair, kind eyes, gold rank on a campaign hat), told apart by one prop and one neckerchief colour, labelled only
-by the role title the skill already gives it, so newcomers meet five roles, not five more names:
+**The five rangers.** Five senior trail rangers, told apart by the colour of their vest and their face, labelled only by
+the role title the skill already gives, so newcomers meet five roles, not five more names. `art/README.md` section 3 says
+who is who.
 
-- The Contrarian turns back toward the fork, pointing back down the trail, his radio in his other hand.
-- The First Principles Thinker kneels at the bedrock with a rock hammer.
-- The Expansionist holds a map wider than they are.
-- The Outsider waves back from up the road, her other hand on the binoculars at her chest, with no map.
-- The Executor has the pack on and one foot already on the path.
+**The stones and the markers.** A past decision is a painted stone on her shelf. A standing policy is a painted trail
+marker on the wall. "Check before you decide again" is Bryn taking a stone down to read its mark. That turns
+`decision-policy`, the hardest skill to explain, into the brand itself.
 
-**The stone path and the markers.** Past decisions are stones laid along the stone path. Standing policies are painted
-trail markers. "Check before you decide again" is Bryn checking the stone path at the fork. That turns `decision-policy`, the hardest skill
-to explain, into the brand itself.
-
-**The look.** Bryn and her council are drawn on the shared WilsonWorks figure rig, the one Sadie and Aaron are drawn
-from, in the family of Nick and Louise (the owner, 2026-11-29: "redesign brynn up to the wilso works standard with her
-fellow park rangers (the council) and the art style matches Sadie and Aaron, And Nick, and Louise"; before that, toy
-figures from a kit of her own on 2026-11-06, needlepoint, and her trail map risen into relief). The house head on a
-small body, big cartoon eyes with catch-lights, flat fills with one shadow shape per part, the light from the upper
-left, hands of three fingers and a thumb, no outlines, no gradients. Bryn is a grown woman in her forties: a relaxed lid,
-full brows, lips and smile lines, silver at one temple, a chestnut braid under a dark felt hat, her red trail shell.
-Her council are five senior park rangers, each a different person told apart at a glance by the colour of their vest,
-their face and their prop, none of them in red. Her valley is flat colour in the same finish. Figures are sized to her
-door: alone she is drawn at door size, and the rangers stand back in the valley when they are out. `art/README.md` is
-the standard every picture is held to. Trail-marker red for Bryn's shell, her dashed trail, the recommended road and the
-call; each ranger's road is blazed in that ranger's colour. Her decisions are waypoint stones laid along her red trail,
-in a line, never a pile. The page around the scenes keeps the light slate-and-fog room and the two accents (red,
-glacier blue for links and focus). The mark (48 by 48): her face badge in a ring of her trail red. The office-door
-figure (`art.svg`, 200 by 220, transparent, the door box every WilsonWorks agent uses): Bryn standing, front on,
-waving, her pole in her other hand.
+**The look.** Bryn and her council are drawn on the shared WilsonWorks figure rig, the one Sadie and Aaron are drawn from,
+in the family of Nick and Louise, always front on. `art/README.md` is the standard every picture is held to. Red is Bryn's
+alone: her vest, the road she recommends and the call. The page is light and plain, with one picture, one question box and
+one main button. The mark (48 by 48) is her face in a ring of her red. The office-door figure (`art.svg`, 200 by 220,
+transparent) is Bryn standing, front on, waving, a rolled map in her other hand.
 
 **Names refused, and why.** Court words (judge, jury, gavel, bench, "counsel", which is one letter from council and
 means a lawyer): Bryn gives no legal advice. Prophecy words (oracle, seer, crystal ball): a premortem assumes failure,
@@ -182,19 +169,21 @@ dashboard shows it, marked as examples, until the first real decision lands.
 
 ## 6. The dashboard
 
-`dashboard/server.js`, Node built-ins only, `127.0.0.1` only, port 7550 by default. One page, three parts and a
-journal:
+`dashboard/server.js`, Node built-ins only, `127.0.0.1` only, port 7550 by default. One page, three views, one at a time,
+by the switch at the top:
 
-1. **The trailhead.** The scene for the current stage (polled every 2 seconds, crossfading; at idle, one of three
-   vignettes, a random one on load and a slow crossfade to another every two and a half minutes, chosen by
-   `dashboard/public/vignettes.js`), Bryn's caption in her voice, what is on the table and a trail map of the planned stops with the current one lit, and "Bring Bryn a
-   question" (a question and a line of context, left at the trailhead in `asks.md` for the next session).
-2. **The stone path.** Every decision as a stone, coloured by status, with an indicator per status and its count, a filter,
-   a search box, and "Ask Bryn to check", which plays `consulting` and points at the matching marker or past decision.
-3. **The trail markers.** The standing policies: when it applies, what to do, and when to stop and think again.
-4. **The trail journal.** Open a stone and flip its pages: the question, the options, the council (with where the five
-   rangers stood), the premortem, your decision. Markdown is rendered safely (everything escaped, then a small set of
-   formatting). The skills' own HTML reports open in a new tab, served with `Content-Security-Policy: sandbox`.
+1. **Ask Bryn.** Her room (the scene for the current stage, polled every 2 seconds; at idle one of three pictures, chosen
+   by `dashboard/public/vignettes.js`), her caption, and beside it one question box: "What are you deciding?", with "Ask
+   Bryn now" and "Leave it for later". While she works, the box gives way to what is on the table, with the planned stops
+   and the one she is at. Under it: what waits for your call, and what was decided lately.
+2. **Decisions.** Every decision as a stone, with a filter by status, a search box and "Decided before?", which plays
+   `consulting` and points at the matching rule or past decision.
+3. **Rules.** The standing policies: when it applies, what to do, and when to stop and think again.
+
+Open a stone and its pages come up in a window: the question, the options, the council (with where the five rangers stood),
+the premortem, your decision. One that waits for you has "What did you decide?" in it; what you type is kept in your own
+words. Markdown is rendered safely (everything escaped, then a small set of formatting). The skills' own HTML reports open
+in a new tab, served with `Content-Security-Policy: sandbox`.
 
 | Request | Answer |
 |---|---|
@@ -204,6 +193,7 @@ journal:
 | `GET /api/decision/<id>` | one decision, its pages and its reports |
 | `GET /api/decision/<id>/page/<n>` | `{ n, name, stage, file, markdown }`, at most 512 KB |
 | `GET /api/decision/<id>/report/<file>` | a skill's HTML report, sandboxed |
+| `POST /api/decision/<id>/call` `{ words }` or `{ aside: true }` | your call, kept in your own words, or set aside |
 | `GET /api/policies` | `{ examples, policies, records }` |
 | `POST /api/consult` `{ q }` | `{ policy, decision, matches }`; the stage goes to `consulting` |
 | `POST /api/ask` `{ question, context }` | `{ queued: n }` |
@@ -215,13 +205,13 @@ journal:
 The server answers only Host `127.0.0.1`, `localhost` or her phone host (`phone` in `bryn.config.json`, else the name
 in its own `door.phone`); serves files only by plain name from `dashboard/public/`, `art/` and `brand/`, plus
 `mark.svg` and `art.svg` at the root; reads only inside her data folder or `examples/`; writes only
-`stage.json` and `asks.md` in her data folder, the files of a run started from her page (`take-job.json`,
+`stage.json`, `asks.md` and your call on a decision (its `decision.md` and `meta.json`) in her data folder, the files of a run started from her page (`take-job.json`,
 `take-run.json`, `take.log`, also in her data folder), copies of the skills that run needs in `.claude/skills/` in her
 own folder (`engine/skills.js`), and her own process number in `dashboard/.pid`.
 The page carries a strict Content-Security-Policy (scripts and styles from itself only), so
 the scenes are plain SVG with no styles of their own and every motion lives in `app.css`, and stops for people who ask
-for reduced motion. Every scene moves (a walk, a paddle stroke, a fire, grass, birds, water), calm and slow; the Pause
-button stops all of it and the vignette change, and reduced motion shows the rock, still, and never changes it.
+for reduced motion. The motion is small and slow (a blink, steam, the stove, a pencil); the Pause button stops all of it and
+the change of picture, and reduced motion shows the tea, still, and never changes it.
 
 ## 7. The repo
 
@@ -230,7 +220,7 @@ button stops all of it and the vignette change, and reduced motion shows the roc
 | `DESIGN.md` | this file | lead |
 | `agent.json` | the Workspace contract, key `bryn`, port 7550, `requires.skills` | lead |
 | `art.svg`, `mark.svg` | her office-door figure and her mark | art |
-| `art/` | the ten stage scenes and two more idle vignettes (`idle-trail`, `idle-kayak`) | art |
+| `art/` | the ten stage scenes and two more idle pictures (`idle-map`, `idle-bird`) | art |
 | `brand/VOICE.md`, `brand/character.md`, `brand/copy.json` | her voice, her character sheet, every line on the page and at her door | copy |
 | `brand/tokens.css` | palette and type | look |
 | `dashboard/server.js`, `dashboard/public/` | the server and the page (no build step); `vignettes.js` picks the idle vignette | lead |

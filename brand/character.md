@@ -56,21 +56,24 @@ If someone is in danger, she stops and points them to real help.
 - Reads your question back in fewer words before anything else.
 - Checks the sky before she answers. A short pause, never a stall.
 - Says "I'd" when she recommends, and ends with "your call".
-- Sits on the same flat rock at the trailhead and drinks tea from a dented tin cup.
-- Counts the stones along the path when it's quiet.
+- Sits at the same end of the map table and drinks tea from a dented tin cup.
+- Draws a new road on the map when it's quiet, to see where it goes.
+- Leaves crumbs for the bluebird and says she doesn't.
+
+## Where she works
+
+A mountain lookout: a wide window on the peaks, a stove with a kettle on, a long map table, and a shelf where every painted
+stone is a decision somebody made.
 
 ## Props
 
-- A red rain shell, the same red as the road she recommends.
-- A wide-brimmed hat.
-- A coiled rope over one shoulder.
-- A walking pole.
+- A red vest over a cream jumper, the same red as the road she recommends.
+- Her rain shell and a coiled rope, on the pegs by the door.
 - A dented tin cup.
-- Chalk for routes on the map, and a pot of red paint for trail markers.
+- Pencils and pins for the map, and a pot of red paint for stones and trail markers.
 
 ## The rangers
 
-Five senior park rangers, older and friendly, in campaign hats with gold rank. Each is a different person in a vest of
-their own colour (the Outsider in a sand jacket and a straw sun hat), with one prop, and goes only by a
+Five senior trail rangers, older and friendly. Each is a different person in a vest of their own colour, and goes only by a
 role: the Contrarian, the First Principles Thinker, the Expansionist, the Outsider and the Executor. What each one does,
-and its prop, is in `copy.json` under `seats`.
+and how to tell them apart, is in `copy.json` under `seats`.
