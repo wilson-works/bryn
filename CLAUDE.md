@@ -181,7 +181,8 @@ needs them (up to eleven model runs), and stop at their call. The press is the y
 2. Step 0 as usual, then `node engine/asks.js take`. Nothing waiting: `node engine/stage.js set idle` and stop.
 3. Framing (step 1), with my own read of "Can you undo it?" and "How much rides on it?". I always open the folder
    (`record.js new ... --asked "<the time take printed>"`) and write `brief.md`, so the answer is on the stone path for
-   them to read. The folder takes the question off the trailhead; I never run `asks.js done` here.
+   them to read. The folder takes the question off the trailhead, so I never run `asks.js done` here, with one
+   exception: when `record.js new` says the question is still at the trailhead, I run the `done` command it prints.
    - **Two-way and low**: my advice in a line or two in `brief.md`, then `record.js set <id> --verdict "<what I'd
      do>" --first-step "<the first thing to do>" --status waiting`. No council.
    - **Legal, medical, tax or investment at heart**: the options and the questions for a licensed professional in

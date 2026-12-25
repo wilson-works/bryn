@@ -111,3 +111,21 @@ test('a question from the trailhead leaves it once its folder is there, and is n
   assert.equal(run('new', 'Not from the trailhead', '--asked', 'none'), 0);
   assert.deepEqual(waiting(), ['Second?']);
 });
+
+test('the queue file busy for a moment (Windows, her page reading it): one folder, and its question is off the queue', (t) => {
+  const h = tempCfg();
+  t.after(h.cleanup);
+  asks.add(h.cfg.asksFile, { question: 'Paint the shed?' });
+  const { at } = asks.take(h.cfg.asksFile);
+  const rename = fs.renameSync;
+  let refused = 0;
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (to === h.cfg.asksFile && !refused) { refused += 1; throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' }); }
+    return rename(from, to);
+  });
+  const quiet = { write() {} };
+  assert.equal(record.main(['new', 'Paint the shed?', '--asked', at], { cfg: h.cfg, out: quiet, err: quiet }), 0);
+  assert.equal(refused, 1);
+  assert.equal(fs.readdirSync(h.cfg.decisions).length, 1);
+  assert.deepEqual(asks.list(h.cfg.asksFile), []);
+});

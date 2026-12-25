@@ -59,7 +59,13 @@ function write(file, items) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmp, render(items), 'utf8');
-  fs.renameSync(tmp, file);
+  // Windows refuses the rename while her open page is reading the file: try again for about a second.
+  for (let left = 40; ; left -= 1) {
+    try { fs.renameSync(tmp, file); return; } catch (e) {
+      if (!left || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  }
 }
 
 function add(file, item) {
