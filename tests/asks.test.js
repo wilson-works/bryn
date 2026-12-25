@@ -8,7 +8,7 @@ const fs = require('fs');
 const asks = require('../engine/asks');
 const { tempCfg } = require('./helpers');
 
-test('add, list and take, oldest first', (t) => {
+test('add, list, take and done: oldest first, and a question taken still waits until it is done', (t) => {
   const h = tempCfg();
   t.after(h.cleanup);
   assert.equal(asks.add(h.cfg.asksFile, { question: 'First question?', context: 'Some context.' }), 1);
@@ -16,7 +16,12 @@ test('add, list and take, oldest first', (t) => {
   const l = asks.list(h.cfg.asksFile);
   assert.deepEqual(l.map((a) => a.question), ['First question?', 'Second question?']);
   assert.equal(l[0].context, 'Some context.');
-  assert.equal(asks.take(h.cfg.asksFile).question, 'First question?');
+  const raw = fs.readFileSync(h.cfg.asksFile, 'utf8');
+  const first = asks.take(h.cfg.asksFile);
+  assert.equal(first.question, 'First question?');
+  assert.equal(asks.done(h.cfg.asksFile, 'some other time'), null);
+  assert.equal(fs.readFileSync(h.cfg.asksFile, 'utf8'), raw, 'a session that stops here loses nothing');
+  assert.equal(asks.done(h.cfg.asksFile, first.at).question, 'First question?');
   assert.deepEqual(asks.list(h.cfg.asksFile).map((a) => a.question), ['Second question?']);
 });
 
