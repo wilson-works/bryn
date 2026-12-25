@@ -83,7 +83,8 @@ stopped. N below is the number of stops on this question's trail (the `--planned
      professional. A council may still help weigh the non-professional parts; say which parts.
    - **Otherwise**: open the folder and plan the trail.
 5. `node engine/record.js new "<question>" --door <one-way|two-way> --stakes <low|high> --planned <stops>` prints the
-   id and folder. The usual trails:
+   id and folder. While questions wait at the trailhead, add `--asked "<the time asks.js take printed>"` when this is
+   one of them (it leaves the trailhead once the folder is there), or `--asked none` when it is not. The usual trails:
    - no options yet: `framing,brainstorm,council,review,verdict,filing`
    - options to weigh: `framing,council,review,verdict,filing`
    - a plan to commit to: `framing,premortem,filing`
@@ -164,7 +165,10 @@ path. Nothing found: "No stone or trail marker matches. This is new ground." (Th
 
 ### "Bryn, take up the next question"
 
-`node engine/asks.js take` prints the oldest question left at the trailhead and removes it. Start at step 1.
+`node engine/asks.js take` prints the oldest question left at the trailhead and the time it was asked. It stays there
+until its folder is open (`record.js new ... --asked "<that time>"`), so a session that stops loses nothing. Start at
+step 1. When I answer it without a folder (a trail marker covers it, or a small call you can undo):
+`node engine/asks.js done "<that time>"`.
 
 ### A run started from her dashboard
 
@@ -176,7 +180,9 @@ needs them (up to eleven model runs), and stop at their call. The press is the y
    myself from the question and its context, and write in `brief.md` what I judged and why.
 2. Step 0 as usual, then `node engine/asks.js take`. Nothing waiting: `node engine/stage.js set idle` and stop.
 3. Framing (step 1), with my own read of "Can you undo it?" and "How much rides on it?". I always open the folder
-   (`record.js new`) and write `brief.md`, so the answer is on the stone path for them to read.
+   (`record.js new ... --asked "<the time take printed>"`) and write `brief.md`, so the answer is on the stone path for
+   them to read. The folder takes the question off the trailhead, so I never run `asks.js done` here, with one
+   exception: when `record.js new` says the question is still at the trailhead, I run the `done` command it prints.
    - **Two-way and low**: my advice in a line or two in `brief.md`, then `record.js set <id> --verdict "<what I'd
      do>" --first-step "<the first thing to do>" --status waiting`. No council.
    - **Legal, medical, tax or investment at heart**: the options and the questions for a licensed professional in

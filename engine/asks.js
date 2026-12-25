@@ -6,8 +6,12 @@
  *
  *   add(file, { question, context })   append one; returns how many are waiting
  *   list(file)                         [{ question, context, at }], oldest first
- *   take(file)                         remove the oldest and return it (the runbook's "take up the next question")
- *   node engine/asks.js list | take
+ *   take(file)                         the oldest, left where it is (the runbook's "take up the next question")
+ *   done(file, asked)                  remove the one asked at that time and return it, or null
+ *   node engine/asks.js list | take | done "<asked>"
+ *
+ * A question leaves only through done: engine/record.js calls it once the question's folder is there (--asked), and
+ * the runbook when one was answered without a folder. A session that stops before that leaves the question waiting.
  *
  * The file is asks.md in her data folder (engine/config.js): plain markdown a person can read and edit, one
  * block per question:
@@ -55,7 +59,13 @@ function write(file, items) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmp, render(items), 'utf8');
-  fs.renameSync(tmp, file);
+  // Windows refuses the rename while her open page is reading the file: try again for about a second.
+  for (let left = 40; ; left -= 1) {
+    try { fs.renameSync(tmp, file); return; } catch (e) {
+      if (!left || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  }
 }
 
 function add(file, item) {
@@ -72,9 +82,18 @@ function add(file, item) {
 function take(file) {
   const waiting = list(file);
   if (!waiting.length) return null;
-  const first = waiting.shift();
-  write(file, waiting);
+  const first = waiting[0];
+  if (!first.at) { first.at = new Date().toISOString(); write(file, waiting); } // written by hand: done needs its time
   return first;
+}
+
+function done(file, asked) {
+  const waiting = list(file);
+  const i = waiting.findIndex((a) => a.at === asked);
+  if (i < 0) return null;
+  const [gone] = waiting.splice(i, 1);
+  write(file, waiting);
+  return gone;
 }
 
 if (require.main === module) {
@@ -82,7 +101,11 @@ if (require.main === module) {
   const cmd = process.argv[2] || 'list';
   if (cmd === 'take') {
     const a = take(file);
-    process.stdout.write(a ? `${a.question}${a.context ? `\nContext: ${a.context}` : ''}\n` : 'No questions are waiting.\n');
+    process.stdout.write(a ? `${a.question}${a.context ? `\nContext: ${a.context}` : ''}\nAsked: ${a.at}\n` : 'No questions are waiting.\n');
+  } else if (cmd === 'done') {
+    const a = done(file, process.argv[3]);
+    process.stdout.write(a ? `Off the list: ${a.question}\n` : 'No waiting question was asked at that time. Nothing changed.\n');
+    if (!a) process.exitCode = 2;
   } else {
     const items = list(file);
     if (!items.length) process.stdout.write('No questions are waiting.\n');
@@ -90,4 +113,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { add, list, take, parse, MAX_WAITING };
+module.exports = { add, list, take, done, parse, MAX_WAITING };

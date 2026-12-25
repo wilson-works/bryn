@@ -1,12 +1,12 @@
 /**
- * figure/rig.mjs: the shared vinyl-toy figure rig for Sadie (Bar-Key) and Aaron (Pipe It Up).
+ * figure/rig.mjs: the shared vinyl-toy figure rig Sadie and Aaron are drawn from.
  * ART1024 (2026-10-24, owner notes 20:12 CDT). One SVG per character holds every pose; the pose shown is the
- * root's data-pose attribute. Finish follows Louise (fleet-office/louise art.svg): flat fills, ONE shadow shape per
+ * root's data-pose attribute. Finish follows Louise (her art.svg): flat fills, ONE shadow shape per
  * part, no white highlight bands, no specular dots, no gradients. Eye catch-lights are the only white glints.
  * Hands: three fingers and a thumb. Held things sit in the hand: fingers wrap the edge, the thumb opposes.
  * No ids anywhere (several copies can share a page); every class and keyframe carries the character prefix.
  * Animate transform and opacity only; rotations use transform-box view-box with a pixel origin.
- * Identical copy in barkey-assistant and pipeitup-assistant; build with `node figure/build.mjs`.
+ * Keep the drawing code the same in every copy; build with `node figure/build.mjs`.
  */
 
 export const f = (n) => (Math.round(n * 10) / 10).toString();

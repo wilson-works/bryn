@@ -131,7 +131,7 @@
     "take_going": "She's on it. Watch the room.",
     "take_done": "She's done. Her advice waits for your call.",
     "take_stopped": "Called back. Anything she finished is with your decisions.",
-    "take_failed": "She came back early. Anything she finished is with your decisions. You can ask again.",
+    "take_failed": "She came back early. Anything she finished is with your decisions. If your question isn't there, it still waits here.",
     "path_heading": "Your decisions",
     "path_intro": "Each one is a stone on Bryn's shelf. Open it to see how it was made.",
     "filter_all": "All",
