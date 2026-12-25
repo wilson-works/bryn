@@ -6,8 +6,10 @@
  *
  *   node engine/record.js new "<question>" [--door one-way|two-way] [--stakes low|high]
  *                                         [--planned framing,council,review,verdict,premortem,filing]
- *                                         [--options "first|second|third"]
- *        -> creates <data>/decisions/<YYYY-MM-DD>-<slug>/meta.json and prints its id and folder
+ *                                         [--options "first|second|third"] [--asked "<time>"|none]
+ *        -> creates <data>/decisions/<YYYY-MM-DD>-<slug>/meta.json and prints its id and folder. --asked is the time
+ *           engine/asks.js take printed: that question leaves the trailhead once its folder is there. While questions
+ *           wait it is required ("none" when this is not one of them), so none is dropped or asked twice.
  *   node engine/record.js set <id> [--status in-progress|waiting|decided|parked|abandoned] [--verdict "..."]
  *                                  [--first-step "..."] [--outcome "..."] [--filed-as POL-004] [--revisit YYYY-MM-DD]
  *                                  [--door ..] [--stakes ..] [--planned ..] [--options "a|b"] [--merge '<json>']
@@ -22,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('./config');
+const asks = require('./asks');
 
 const STATUSES = ['in-progress', 'waiting', 'decided', 'parked', 'abandoned'];
 const STAGES = ['framing', 'brainstorm', 'council', 'review', 'verdict', 'waiting', 'premortem', 'filing'];
@@ -172,7 +175,7 @@ function decide(cfg, id, words, opts) {
 /* ------------------------------------------------------------------ the command line */
 
 const FLAGS = { '--door': 'door', '--stakes': 'stakes', '--planned': 'planned', '--options': 'options', '--status': 'status',
-  '--verdict': 'verdict', '--first-step': 'first_step', '--outcome': 'outcome', '--filed-as': 'filed_as', '--revisit': 'revisit', '--merge': 'merge' };
+  '--verdict': 'verdict', '--first-step': 'first_step', '--outcome': 'outcome', '--filed-as': 'filed_as', '--revisit': 'revisit', '--merge': 'merge', '--asked': 'asked' };
 
 function parse(argv) {
   const out = { _: [], f: {} };
@@ -196,8 +199,15 @@ function main(argv, opts) {
     const cfg = o.cfg || config.load();
     const { _: [cmd, arg], f } = parse(argv);
     if (cmd === 'new' && arg) {
+      const waiting = asks.list(cfg.asksFile);
+      const queued = f.asked && f.asked !== 'none';
+      if (!f.asked && waiting.length) refuse('Questions are waiting at the trailhead. If this is one of them, add --asked "<the time node engine/asks.js take prints>"; if it is not, add --asked none.');
+      if (queued && !waiting.some((a) => a.at === f.asked)) refuse(`No waiting question was asked at ${f.asked}. It may have its folder already: node engine/decisions.js find "<a few words>".`);
       const r = create(cfg, arg, f);
       out.write(`${r.id}\n${r.dir}\n`);
+      if (queued) {
+        try { asks.done(cfg.asksFile, f.asked); } catch (e) { throw new Error(`The folder is there, but its question is still at the trailhead (${e.message}). Run: node engine/asks.js done "${f.asked}"`); }
+      }
       return 0;
     }
     if (cmd === 'set' && arg) {
@@ -207,7 +217,7 @@ function main(argv, opts) {
       return 0;
     }
     if (cmd === 'path' && arg) { out.write(`${folder(cfg, arg)}\n`); return 0; }
-    out.write('node engine/record.js new "<question>" [--door ..] [--stakes ..] [--planned ..] [--options "a|b"]\n'
+    out.write('node engine/record.js new "<question>" [--door ..] [--stakes ..] [--planned ..] [--options "a|b"] [--asked "<time>"|none]\n'
       + 'node engine/record.js set <id> [--status ..] [--verdict ..] [--first-step ..] [--outcome ..] [--filed-as ..] [--revisit ..] [--merge <json>]\n'
       + 'node engine/record.js path <id>\n');
     return cmd ? 2 : 0;

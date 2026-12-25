@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const record = require('../engine/record');
+const asks = require('../engine/asks');
 const { tempCfg } = require('./helpers');
 
 const read = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
@@ -84,4 +85,29 @@ test('the command line prints the id and folder, and refuses with exit 2', (t) =
   assert.ok(fs.existsSync(path.join(h.cfg.decisions, id, 'meta.json')));
   assert.equal(record.main(['set', id, '--status', 'nope'], { cfg: h.cfg, out, err }), 2);
   assert.equal(record.main(['new', 'Q?', '--colour', 'red'], { cfg: h.cfg, out, err }), 2);
+});
+
+test('a question from the trailhead leaves it once its folder is there, and is not opened twice', (t) => {
+  const h = tempCfg();
+  t.after(h.cleanup);
+  const err = { s: '', write(x) { this.s += x; } };
+  const run = (...argv) => record.main(argv, { cfg: h.cfg, out: { write() {} }, err });
+  const folders = () => (fs.existsSync(h.cfg.decisions) ? fs.readdirSync(h.cfg.decisions).length : 0);
+  const waiting = () => asks.list(h.cfg.asksFile).map((a) => a.question);
+  fs.mkdirSync(h.cfg.data, { recursive: true });
+  fs.writeFileSync(h.cfg.asksFile, '## First?\n- asked: 2026-12-01T10:00:00.000Z\n\n## Second?\n- asked: 2026-12-01T11:00:00.000Z\n');
+  const { at } = asks.take(h.cfg.asksFile);
+  // Neither a folder opened without saying whose it is, nor one refused for a bad value, takes a question away.
+  assert.equal(run('new', 'The first, reworded'), 2);
+  assert.match(err.s, /add --asked/);
+  assert.equal(run('new', 'The first, reworded', '--door', 'sideways', '--asked', at), 2);
+  assert.equal(folders(), 0);
+  assert.deepEqual(waiting(), ['First?', 'Second?']);
+  assert.equal(run('new', 'The first, reworded', '--asked', at), 0);
+  assert.equal(folders(), 1);
+  assert.deepEqual(waiting(), ['Second?']);
+  assert.equal(run('new', 'The first, once more', '--asked', at), 2);
+  assert.equal(folders(), 1);
+  assert.equal(run('new', 'Not from the trailhead', '--asked', 'none'), 0);
+  assert.deepEqual(waiting(), ['Second?']);
 });
