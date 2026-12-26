@@ -24,6 +24,8 @@ Sadie, Aaron, Nick and Louise?**
 
 - **A grown woman in her forties** with open eyes, a warm smile, a few freckles and chestnut hair in strands with a braid
   over her shoulder. Hats off indoors: nothing covers her face.
+- **Her ears.** The owner has called her ears weird twice (November 29 and 30, 2026), so she never shows a skin-coloured
+  rim at both sides of her face. At most one ear shows, with hair above and behind it.
 - **What she wears:** a red vest over a cream knitted jumper. Red is hers alone.
 - **Always front on.** Nobody is drawn in profile. A person turns by the tilt of the head and the look of the eyes.
 - **Seated scenes** are cut by the table: `body()` goes behind it and `reach()` (forearms, hands and what they hold) goes
