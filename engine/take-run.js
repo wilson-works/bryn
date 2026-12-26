@@ -8,10 +8,12 @@
  *   node engine/take-run.js <job file>
  *
  * The job file (<data>/take-job.json, written by take.js) holds { token, cwd, log, runFile, stageFile, program, args,
- * image } and nothing else: no environment, which this runner inherits instead. It starts the program with its output
+ * image, skills } and nothing else: no environment, which this runner inherits instead. It starts the program with its output
  * appended to the log, in its own process group, and keeps the run file:
- *   { token, pid, runner, image, program, started, beat }   the heartbeat (beat) every 10 seconds while it runs
+ *   { token, pid, runner, image, program, skills, started, beat }   the heartbeat (beat) every 10 seconds while it runs
  *   + { ended, code, signal }                               when the program exits
+ * The skills the run has, each with its version (engine/skills.js), go in the run file and as a line each in the log,
+ * which keeps every run. The program gets BRYN_RUN=1, by which engine/record.js knows nobody is there to decide.
  * When the program exits with her stage still on a working step (it stopped early), her stage goes to idle with a plain
  * note, so her dashboard never shows her on a trail that has gone quiet. `waiting` (the advice is in) is left alone.
  */
@@ -32,14 +34,15 @@ function main() {
       try { fs.writeFileSync(job.runFile, `${JSON.stringify(obj, null, 2)}\n`); fs.rmSync(tmp, { force: true }); } catch (__) { /* nothing more to do */ }
     }
   };
-  const record = { token: job.token, pid: null, runner: process.pid, image: job.image, program: job.program, started: new Date().toISOString(), beat: null };
+  const record = { token: job.token, pid: null, runner: process.pid, image: job.image, program: job.program, skills: job.skills, started: new Date().toISOString(), beat: null };
 
   let child;
   let out;
   try {
     out = fs.openSync(job.log, 'a');
     note(`Taking up the next question: ${job.program}`);
-    child = spawn(job.program, job.args, { cwd: job.cwd, detached: true, stdio: ['ignore', out, out], windowsHide: true });
+    for (const s of job.skills || []) note(`Skill ${s.name}, version ${s.used}${s.used === s.named ? '' : ` (agent.json names ${s.named || 'none'})`}`);
+    child = spawn(job.program, job.args, { cwd: job.cwd, env: Object.assign({}, process.env, { BRYN_RUN: '1' }), detached: true, stdio: ['ignore', out, out], windowsHide: true });
   } catch (e) {
     note(`The run could not start: ${e.message}`);
     write(Object.assign(record, { ended: new Date().toISOString(), error: e.message }));
