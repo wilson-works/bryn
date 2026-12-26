@@ -72,7 +72,7 @@ const DENY_EDIT = ['engine/**', 'dashboard/**', 'brains/**', 'rules/**', 'brand/
 
 // Paths in her data folder a run may never write: what is filed, and the record that says so.
 const DENY_DATA = ['log/**', 'decisions/*/meta.json', 'decisions/*/decision.md'];
-/** A full path the way a Claude Code permission rule names one: C:\a\b is //c/a/b, /a/b is //a/b. */
+/** A full path the way a Claude Code permission rule names one: /a/b is //a/b, and drive C is //c. */
 const rulePath = (p) => `/${p.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`).replace(/\/$/, '')}`;
 
 const runFile = (cfg) => path.join(cfg.data, 'take-run.json');
