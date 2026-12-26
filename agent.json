@@ -47,6 +47,12 @@
       "llm-council",
       "premortem",
       "decision-policy"
-    ]
+    ],
+    "skill_versions": {
+      "brainstorm": "5c7d77a12be8",
+      "llm-council": "9a1c8edeb421",
+      "premortem": "06defebc1212",
+      "decision-policy": "ef72d6e72ac0"
+    }
   }
 }

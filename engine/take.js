@@ -27,7 +27,10 @@
  *                                            answer: the first proof run lost a step to it; her scripts go through
  *                                            Bash), and Edit on every file in her folder that is
  *                                            code, character or configuration (DENY_EDIT), so a run writes only her
- *                                            memory/ notes and her data folder
+ *                                            memory/ notes and her data folder; and there, Edit on the decision log and
+ *                                            on each decision's meta.json and decision.md (DENY_DATA): a decision is
+ *                                            filed only in a talk with the person. engine/record.js refuses it too, by
+ *                                            the BRYN_RUN mark take-run.js puts on the run
  * Not given: --dangerously-skip-permissions, bypassPermissions, any web tool, any bare Bash, Edit or Write rule.
  *
  * Starting (start): refused when Claude Code is not found (409 no-claude), no question is waiting (409 empty), a run is
@@ -38,7 +41,7 @@
  * Stopping (stop): only the recorded pid and its children, and only while it is still the program that was started.
  *
  *   findClaude({ claude, env, platform })      { program, args, image, via } or null
- *   ARGS(data)  SCRIPTS  DENY_EDIT  PROMPT
+ *   ARGS(data)  SCRIPTS  DENY_EDIT  DENY_DATA  PROMPT
  *   status(cfg, opts)  start(cfg, opts)  stop(cfg)    cfg from engine/config.js; opts { claude, launch, hub, homeDir, waitMs, now }
  */
 
@@ -67,6 +70,11 @@ const DENY_EDIT = ['engine/**', 'dashboard/**', 'brains/**', 'rules/**', 'brand/
   '.claude/**', '.git/**', 'CLAUDE.md', 'CLAUDE.local.md', 'subagent.md', 'agent.json', 'package.json', 'DESIGN.md',
   'README.md', 'LICENSE', '.gitignore', 'bryn.config.json', '.mcp.json', 'mark.svg', 'art.svg'];
 
+// Paths in her data folder a run may never write: what is filed, and the record that says so.
+const DENY_DATA = ['log/**', 'decisions/*/meta.json', 'decisions/*/decision.md'];
+/** A full path the way a Claude Code permission rule names one: /a/b is //a/b, and drive C is //c. */
+const rulePath = (p) => `/${p.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`).replace(/\/$/, '')}`;
+
 const runFile = (cfg) => path.join(cfg.data, 'take-run.json');
 const logFile = (cfg) => path.join(cfg.data, 'take.log');
 const jobFile = (cfg) => path.join(cfg.data, 'take-job.json');
@@ -94,6 +102,7 @@ function ARGS(data) {
     ...SCRIPTS.map((n) => `Bash(node engine/${n}.js *)`),
     '--disallowedTools', 'AskUserQuestion', 'CronCreate', 'PowerShell',
     ...DENY_EDIT.map((d) => `Edit(${d})`),
+    ...DENY_DATA.map((d) => `Edit(${rulePath(data)}/${d})`),
   ];
 }
 
@@ -231,6 +240,7 @@ async function start(cfg, opts) {
   const job = {
     token, cwd: cfg.home, log: logFile(cfg), runFile: runFile(cfg), stageFile: cfg.stageFile,
     program: found.program, args: found.args.concat(ARGS(cfg.data)), image: found.image,
+    skills: skills.versions(cfg.home),
   };
   fs.mkdirSync(cfg.data, { recursive: true }); // --add-dir names a working folder only when it is there
   writeJson(runFile(cfg), { starting: true, token, at: new Date().toISOString() });
@@ -266,4 +276,4 @@ function stop(cfg) {
   return { running: alive(run.pid) && sameImage(imageOf(run.pid), run.image) };
 }
 
-module.exports = { PROMPT, ARGS, SCRIPTS, DENY_EDIT, findClaude, launcher, current, status, start, stop, runFile, logFile, jobFile, SESSION_ENV };
+module.exports = { PROMPT, ARGS, SCRIPTS, DENY_EDIT, DENY_DATA, findClaude, launcher, current, status, start, stop, runFile, logFile, jobFile, SESSION_ENV };

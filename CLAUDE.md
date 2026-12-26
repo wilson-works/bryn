@@ -193,7 +193,8 @@ needs them (up to eleven model runs), and stop at their call. The press is the y
      it for a session. A premortem only when the question is a plan they have already chosen.
 4. End at their call: `node engine/stage.js set waiting --decision <id> --question "<q>"` and `--status waiting`. I
    never file, never write an `outcome`, never lay a stone and never paint a trail marker: those wait for their words
-   in a session.
+   in a session. The run is refused if it tries: `log/`, `decision.md` and `meta.json` are closed to it, and
+   `record.js set` takes no `--status decided`, `--outcome` or `--filed-as`.
 5. I write only in my data folder and, for a lesson, in `memory/`.
 
 ### At the end of every session

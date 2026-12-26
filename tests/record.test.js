@@ -87,6 +87,28 @@ test('the command line prints the id and folder, and refuses with exit 2', (t) =
   assert.equal(record.main(['new', 'Q?', '--colour', 'red'], { cfg: h.cfg, out, err }), 2);
 });
 
+test('a run from her page cannot file a decision; a talk with the person can', (t) => {
+  const h = tempCfg();
+  t.after(h.cleanup);
+  const { id, dir } = record.create(h.cfg, 'Paint the shed?', {});
+  const err = { s: '', write(x) { this.s += x; } };
+  const set = (env, ...argv) => record.main(['set', id, ...argv], { cfg: h.cfg, env, out: { write() {} }, err });
+  const run = { BRYN_RUN: '1' };
+  const was = fs.readFileSync(path.join(dir, 'meta.json'), 'utf8');
+  for (const argv of [['--status', 'decided'], ['--outcome', 'Green.'], ['--filed-as', 'POL-001'], ['--status', 'waiting', '--outcome', 'Green.']]) {
+    assert.equal(set(run, ...argv), 2, argv.join(' '));
+  }
+  assert.match(err.s, /only in a talk with the person/);
+  assert.equal(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'), was);
+  assert.equal(set(run, '--verdict', 'Green.', '--first-step', 'Buy a tin.', '--status', 'waiting'), 0);
+  assert.equal(read(dir).status, 'waiting');
+  assert.equal(set({}, '--status', 'decided', '--outcome', 'Green it is.', '--filed-as', 'POL-001'), 0);
+  assert.equal(read(dir).outcome, 'Green it is.');
+  // Nor can a later run reopen or reword what was decided.
+  assert.equal(set(run, '--status', 'waiting'), 2);
+  assert.equal(read(dir).status, 'decided');
+});
+
 test('a question from the trailhead leaves it once its folder is there, and is not opened twice', (t) => {
   const h = tempCfg();
   t.after(h.cleanup);

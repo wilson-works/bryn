@@ -19,6 +19,9 @@
  * Every value is checked against DESIGN.md section 5 before anything is written; a bad one is refused with a
  * plain sentence and exit 2. meta.json is written to a temporary file and renamed into place. Only folders
  * inside <data>/decisions are created or changed. "outcome" is for the person's own words, never Bryn's.
+ *
+ * In a run started from her dashboard (BRYN_RUN, set by engine/take-run.js) nobody is there to decide: set refuses
+ * --status decided, --outcome and --filed-as, and any change to a decision that is decided already.
  */
 
 const fs = require('fs');
@@ -212,6 +215,12 @@ function main(argv, opts) {
     }
     if (cmd === 'set' && arg) {
       const { merge, ...fields } = f;
+      if ((o.env || process.env).BRYN_RUN) {
+        const { status } = JSON.parse(fs.readFileSync(path.join(folder(cfg, arg), 'meta.json'), 'utf8').replace(/^\uFEFF/, ''));
+        if (status === 'decided' || fields.status === 'decided' || fields.outcome !== undefined || fields.filed_as !== undefined) {
+          refuse('This run started from the dashboard, so nobody is here to decide. A decision is filed only in a talk with the person. Leave it at their call: --status waiting.');
+        }
+      }
       const r = update(cfg, arg, fields, merge);
       out.write(`Updated ${r.id}: status ${r.meta.status}${r.meta.verdict ? `; advice: ${r.meta.verdict}` : ''}\n`);
       return 0;

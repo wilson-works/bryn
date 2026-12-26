@@ -33,6 +33,8 @@ test('agent.json keeps the Workspace agent contract', () => {
   assert.ok(m.jokes.length <= 12 && m.jokes.every((j) => j.length <= 160));
   assert.deepEqual(m.requires.skills, ['brainstorm', 'llm-council', 'premortem', 'decision-policy']);
   assert.ok(m.requires.skills.every((s) => /^[a-z][a-z0-9-]{0,29}$/.test(s)));
+  assert.deepEqual(Object.keys(m.requires.skill_versions), m.requires.skills);
+  assert.ok(Object.values(m.requires.skill_versions).every((v) => /^[0-9a-f]{12}$/.test(v)));
 });
 
 test('agent.json says what copy.json says', () => {
