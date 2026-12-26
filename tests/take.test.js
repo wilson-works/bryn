@@ -6,6 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const take = require('../engine/take');
 const asks = require('../engine/asks');
 const { tempCfg } = require('./helpers');
@@ -23,6 +24,16 @@ test('the fixed arguments: headless, her data folder only, no bypass, no web, no
   assert.ok(allowed.every((x) => ['Agent', 'Skill'].includes(x) || /^Bash\(node engine\/[a-z-]+\.js( \*)?\)$/.test(x)), allowed.join(', '));
   for (const p of ['engine/**', 'dashboard/**', 'CLAUDE.md', 'agent.json', '.claude/**']) assert.ok(a.includes(`Edit(${p})`), p);
   assert.ok(a.includes('AskUserQuestion') && a.includes('CronCreate'));
+});
+
+test('a run may not write the decision log, or the record of a decision, in her data folder', () => {
+  const denied = (data) => { const a = take.ARGS(data); return a.slice(a.indexOf('--disallowedTools') + 1); };
+  for (const p of ['log/**', 'decisions/*/meta.json', 'decisions/*/decision.md']) {
+    assert.ok(denied('/data/bryn').includes(`Edit(//data/bryn/${p})`), p);
+    assert.ok(denied(['Q:', 'Hub', 'bryn data'].join('\\')).includes(`Edit(//q/Hub/bryn data/${p})`), p);
+  }
+  // What a run does write stays open.
+  assert.ok(!denied('/data/bryn').some((x) => /brief|council|premortem|decisions\/\*\*/.test(x)));
 });
 
 test('start refuses with nothing waiting, and never launches', async (t) => {
@@ -53,8 +64,30 @@ test('start with a question writes a job with the fixed arguments; the run file 
   assert.equal(r.pid, process.pid);
   assert.equal(job.cwd, cfg.home);
   assert.deepEqual(job.args.slice(-take.ARGS(cfg.data).length), take.ARGS(cfg.data));
+  assert.deepEqual(job.skills.map((s) => s.name), ['brainstorm', 'llm-council', 'premortem', 'decision-policy']);
+  assert.ok(job.skills.every((s) => /^[0-9a-f]{12}$/.test(s.used) && /^[0-9a-f]{12}$/.test(s.named) && s.used !== s.named));
   assert.equal(take.status(cfg, { claudeFound: true }).running, true);
   assert.ok(fs.existsSync(path.join(cfg.home, '.claude', 'skills', 'llm-council', 'SKILL.md')));
+});
+
+test('the runner marks the program as a run, and notes each skill with its version', (t) => {
+  const h = tempCfg();
+  t.after(h.cleanup);
+  fs.mkdirSync(h.cfg.data, { recursive: true });
+  const program = path.join(h.root, 'program.js');
+  fs.writeFileSync(program, "process.stdout.write(`mark=${process.env.BRYN_RUN}\\n`);\n");
+  const job = {
+    token: 't', cwd: h.root, log: take.logFile(h.cfg), runFile: take.runFile(h.cfg), stageFile: h.cfg.stageFile,
+    program: process.execPath, args: [program], image: 'node',
+    skills: [{ name: 'premortem', named: 'aaaaaaaaaaaa', used: 'aaaaaaaaaaaa' }, { name: 'llm-council', named: 'aaaaaaaaaaaa', used: 'bbbbbbbbbbbb' }],
+  };
+  fs.writeFileSync(take.jobFile(h.cfg), JSON.stringify(job));
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'engine', 'take-run.js'), take.jobFile(h.cfg)]);
+  const log = fs.readFileSync(job.log, 'utf8');
+  assert.match(log, /^mark=1$/m);
+  assert.match(log, /Skill premortem, version aaaaaaaaaaaa$/m);
+  assert.match(log, /Skill llm-council, version bbbbbbbbbbbb \(agent\.json names aaaaaaaaaaaa\)$/m);
+  assert.deepEqual(JSON.parse(fs.readFileSync(job.runFile, 'utf8')).skills, job.skills);
 });
 
 test('stop refuses when nothing is going', () => {

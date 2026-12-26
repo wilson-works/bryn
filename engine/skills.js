@@ -18,12 +18,17 @@
  *
  *   ensure({ home, hub, homeDir, names, now })   { copied: [names], fresh: [names], missing: [names] }
  *   required(home)                               the skill names in her agent.json
+ *   version(dir)                                 a skill's version: the first 12 characters of the SHA-256 of its
+ *                                                SKILL.md with LF line ends (the skills carry no number of their own)
+ *   versions(home)                               [{ name, named, used }]: the version agent.json names in
+ *                                                requires.skill_versions, and that of the copy a run loads
  *   sourceOf(name, { hub, homeDir })             the folder it would be copied from, or null
  */
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const MAX_DEPTH = 8;
@@ -39,6 +44,17 @@ function required(home) {
     const list = m && m.requires && Array.isArray(m.requires.skills) ? m.requires.skills : [];
     return list.filter((n) => typeof n === 'string' && NAME_RE.test(n));
   } catch (_) { return []; }
+}
+
+function version(dir) {
+  try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12); } catch (_) { return null; }
+}
+
+function versions(home) {
+  const names = required(home);
+  if (!names.length) return [];
+  const named = JSON.parse(fs.readFileSync(path.join(home, 'agent.json'), 'utf8').replace(/^\uFEFF/, '')).requires.skill_versions || {};
+  return names.map((name) => ({ name, named: named[name] || null, used: version(path.join(home, '.claude', 'skills', name)) }));
 }
 
 function sourceOf(name, opts) {
@@ -111,4 +127,4 @@ function ensure(opts) {
   return result;
 }
 
-module.exports = { ensure, required, sourceOf, NAME_RE, MAX_FILES, MAX_BYTES, STAMP };
+module.exports = { ensure, required, version, versions, sourceOf, NAME_RE, MAX_FILES, MAX_BYTES, STAMP };

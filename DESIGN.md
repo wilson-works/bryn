@@ -92,7 +92,8 @@ office floor. The key is the character's name: `bryn`.
 - **Her page can also start a session by itself** (added 2026-10-06). A button on her page starts one Claude Code
   session with nobody at the keyboard, on the oldest question left at the trailhead (`engine/take.js`,
   `engine/take-run.js`). It runs with fixed arguments, its shell may run only her own scripts, and it may not edit her code,
-  character or configuration. It follows the runbook section "A run started from her dashboard".
+  character or configuration, nor file a decision: the log and each decision's `meta.json` and `decision.md` are closed
+  to it, and `record.js` refuses. `take.log` names the version of each skill it had. It follows the runbook section "A run started from her dashboard".
 - **`subagent.md` is the front desk, and only reads.** Three jobs: check the stone path and the trail markers (`POLICIES.md` and the records) and
   cite what is there or say nothing is; frame a question in one line with whether it can be undone and how much is at
   stake; and route it: "a small call you can undo: just decide" or "open a session as Bryn and run the council on: ...".

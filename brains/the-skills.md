@@ -17,5 +17,8 @@ What it covers: which free skill does which part of the work, what it leaves on 
   session; Bryn's subagent only reads and routes. (from DESIGN.md section 3)
 - The four skills come from the free WilsonWorks skills pack; `agent.json` lists them under `requires.skills`. (from
   agent.json)
+- `requires.skill_versions` names the version of each she was last checked with: the first 12 characters of the SHA-256
+  of its `SKILL.md`. A run from her dashboard writes the versions it had in `take.log`; another version is noted there
+  and does not stop the run. (from engine/skills.js)
 
 Last checked: 2026-10-05.
