@@ -172,6 +172,38 @@ test('the rangers are told apart at a glance: their own colour and their own fac
   }
 });
 
+/* The owner, 2026-11-30: "Woah what just happened to Bryns character. She has the weird ears again". */
+
+// the skin-coloured shapes at the sides of a head, by side: the face itself (x 48 to 152) is the rig's HEAD and HEAD_SHADE
+const earSides = (w) => {
+  const sides = { left: 0, right: 0 };
+  for (const [tag] of PEOPLE.head(w).matchAll(/<(?:ellipse|circle|path)\b[^>]*>/g)) {
+    if (tag.includes(`d="${RIG.HEAD}"`) || tag.includes(`d="${RIG.HEAD_SHADE}"`)) continue;
+    if (!tag.includes(`fill="${w.C.skin}"`) && !tag.includes(`fill="${w.C.skinShade}"`)) continue;
+    const x = Number((/\bcx="([\d.-]+)"/.exec(tag) || /\bd="M([\d.-]+)/.exec(tag) || [])[1]);
+    if (x > 35 && x < 60) sides.left++;
+    if (x > 140 && x < 165) sides.right++;
+  }
+  return sides;
+};
+
+test('Bryn never has an ear on both sides of her face; every ranger has two', () => {
+  for (const [k, w] of Object.entries(PEOPLE.RANGERS)) assert.deepEqual(earSides(w), { left: 1, right: 1 }, `${k}: two ears`);
+  const { left, right } = earSides(PEOPLE.BRYN);
+  assert.ok(left + right <= 1, `Bryn shows ${left} on our left and ${right} on our right: at most one ear (art/README.md, "Bryn")`);
+});
+
+test('every picture is what the drawing code makes today: no old Bryn put back by hand', () => {
+  const { SCENES } = require('../tools/figure/scenes.mjs');
+  const DOOR = require('../tools/figure/door.mjs');
+  assert.deepEqual(ART.map((n) => n.replace(/\.svg$/, '')).sort(), Object.keys(SCENES).sort(), 'one picture for each scene in the code');
+  const made = { 'art.svg': DOOR.door(), 'mark.svg': DOOR.mark() };
+  for (const [name, draw] of Object.entries(SCENES)) made[`art/${name}.svg`] = draw();
+  for (const [file, svg] of Object.entries(made)) {
+    assert.ok(read(file).replace(/\r/g, '') === svg, `${file} is not what the code draws: run node tools/figure/build.mjs`);
+  }
+});
+
 test('hands are the rig hands: three fingers and a thumb', () => {
   const open = RIG.handOpen({ skin: '#E4A57A', skinShade: '#B7774C' });
   assert.equal((open.match(/M-4\.4 -1L-5\.4 -10M0 -2L0 -12M4\.4 -1L5\.4 -10/g) || []).length, 2, 'three fingers, drawn with their shade');

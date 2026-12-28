@@ -88,8 +88,8 @@ function brynHair(C) {
   let s = '';
   // the lock that frames her face and runs down into the braid, our left
   s += P('M47 60C40 74 40 92 46 106C50 114 60 116 65 110C58 100 55 88 56 74C57 66 55 58 47 60Z', C.hair) + S('M46.500 72C45 86 47 98 52 107', C.hairLight, 1.8, ' opacity=".75"') + S('M53 70C51 84 53 98 59 109', C.hairDark, 1.2, ' opacity=".5"');
-  // the other side is tucked behind her ear, so the ear shows
-  s += P('M153 58C158 68 159 80 156 90C154 84 153 78 151 72Z', C.hairShade);
+  // the other side falls over her ear too, down to the jaw: no ear shows
+  s += P('M152 56C161 70 162 92 154 105C151 110 146 113 141 112C146 103 148 90 147 76C147 68 148 60 152 56Z', C.hairShade) + S('M153 74C155 87 153 99 147 108', C.hairDark, 1.2, ' opacity=".5"');
   // the crown: parted on our right, swept low across the brow to our left
   s += P('M44 80C34 34 60 4 101 4C142 4 166 32 157 78C156 66 151 55 143 47C136 40 127 35 118 33C106 45 82 53 63 52C54 57 48 68 44 80Z', C.hair) +
     P('M118 33C127 35 136 40 143 47C151 55 156 66 157 78C164 38 146 12 118 6C126 14 125 25 118 33Z', C.hairShade) +
@@ -184,8 +184,8 @@ export const head = (w, o = {}) => {
   const C = w.C, bryn = w.key === 'bryn';
   const [hb, hf] = bryn ? brynHair(C) : rangerHair(w);
   const ear = (x, s) => `<ellipse cx="${x}" cy="86" rx="7" ry="9.500" fill="${s ? C.skinShade : C.skin}"/><path d="M${x - (s ? -2 : 2)} 81q${s ? 3 : -3} 5 0 9" fill="none" stroke="${s ? '#2A1D1433' : C.skinShade}" stroke-width="1.500" stroke-linecap="round"/>`;
-  const stud = bryn || w.studs ? `<circle cx="154" cy="95" r="2.300" fill="${GOLD.base}"/>` + (w.studs ? `<circle cx="46" cy="95" r="2.300" fill="${GOLD.base}"/>` : '') : '';
-  return hb + (bryn ? '' : ear(47, 0)) + ear(153, 1) + P(HEAD, C.skin) + P(HEAD_SHADE, C.skinShade, ' opacity=".55"') + facial({ ...w, moustache: false }) + (o.faces || face(w, o.face)) + (w.moustache ? facial({ ...w, beard: false }) : '') + (w.glasses ? specs(w) : '') + hf + stud;
+  const stud = w.studs ? `<circle cx="154" cy="95" r="2.300" fill="${GOLD.base}"/><circle cx="46" cy="95" r="2.300" fill="${GOLD.base}"/>` : '';
+  return hb + (bryn ? '' : ear(47, 0) + ear(153, 1)) + P(HEAD, C.skin) + P(HEAD_SHADE, C.skinShade, ' opacity=".55"') + facial({ ...w, moustache: false }) + (o.faces || face(w, o.face)) + (w.moustache ? facial({ ...w, beard: false }) : '') + (w.glasses ? specs(w) : '') + hf + stud;
 };
 
 /** Everything of a person that stands behind the table: torso, upper arms, head. */
