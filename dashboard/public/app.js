@@ -868,7 +868,7 @@
       if (back && back.focus) back.focus();
     });
     $('ask-q').addEventListener('input', () => $('ask-q').removeAttribute('aria-invalid'));
-    window.addEventListener('hashchange', () => showView(true));
+    window.addEventListener('hashchange', () => { if (!openNamed()) showView(true); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollStage(); scheduleRotation(); });
     // Someone turns on reduced motion mid-visit: back to the still, and no more changes.
     if (reducedMotion.addEventListener) {
@@ -884,6 +884,29 @@
     }
   }
 
+  /* ------------------------------------------------------------------ the talk with her (chat.js), the first thing beside her room */
+
+  let kept = [];   // every decision, whatever the list is filtered by: a card in the talk names any of them
+  async function readKept() {
+    try { kept = (await getJSON('/api/decisions')).decisions || []; } catch (e) { console.debug('talk', 'the decisions were not read', e); }
+  }
+  function talk() {
+    window.Chat.mount($('talk'), {
+      name: t('name', 'Bryn'), face: '/mark.svg', html: markdown, words: pick('chat') || {},
+      fresh: async () => { await readKept(); loadPath(); },
+      card: (kind, id) => { const d = kept.find((x) => x.id === id); return d ? { title: d.question, about: [t(`status.${d.status}`, d.status), day(d.created)].filter(Boolean).join(', '), href: `#made/${id}` } : null; },
+    });
+    readKept();
+  }
+  /** #made/<id>, the address of a card in the talk, opens that decision. */
+  function openNamed() {
+    const m = /^#made\/([A-Za-z0-9-]{4,120})$/.exec(location.hash);
+    if (!m) return false;
+    history.replaceState(null, '', '#ask');   // so the same card opens it a second time
+    openJournal(m[1]);
+    return true;
+  }
+
   /** One view at a time. The old addresses (#trailhead, #stone-path, #markers) still lead to their views. */
   const VIEWS = { ask: 'ask', trailhead: 'ask', decisions: 'decisions', 'stone-path': 'decisions', rules: 'rules', markers: 'rules' };
   function showView(moved) {
@@ -897,8 +920,10 @@
     try { COPY = await getJSON('/brand/copy.json'); } catch (_) { COPY = {}; }
     fillCopy();
     $('footer').textContent = t('ui.footer', 'Everything you tell Bryn stays on this computer.');
+    openNamed();
     showView(false);
     wire();
+    talk();
     await loadPath();
     await pollStage();
     loadMarkers();

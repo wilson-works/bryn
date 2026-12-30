@@ -6,7 +6,8 @@
   is no inline script or style anywhere.
 
   Three views, one at a time, by the switch at the top (the owner, 2026-12-23: "The entire Bryn dashboard is up for
-  redesign overhaul"): #ask (her room, the question box, what waits for a call), #decisions, #rules.
+  redesign overhaul"): #ask (her room, the talk with her (#talk, chat.js: only inside the Workspace), the question box, what
+  waits for a call), #decisions, #rules. #made/<id> opens one decision.
 -->
 <html lang="en">
 <head>
@@ -17,7 +18,9 @@
 <link rel="icon" href="/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/brand/tokens.css">
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/chat.css">
 <script src="/vignettes.js" defer></script>
+<script src="/chat.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -57,6 +60,7 @@
       </div>
 
       <div class="desk">
+      <div id="talk" hidden></div>
       <div class="card table" id="table" hidden>
         <p class="stage-label" id="stage-label"></p>
         <h1 class="table-q" id="table-q"></h1>

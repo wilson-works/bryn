@@ -102,6 +102,12 @@ main { padding-bottom: var(--space-8); }
 .scene-card.is-paused .icon-play { display: block; }
 
 .card { background: var(--c-paper-50); color: var(--color-ink); border-radius: var(--radius-4); padding: var(--space-5); display: flex; flex-direction: column; min-width: 0; }
+/* the talk with her (chat.js, chat.css): map paper, her red for the button */
+.chat, .ch-large {
+  --ch-paper: var(--c-paper-50); --ch-ink: var(--color-ink); --ch-soft: var(--color-ink-muted); --ch-line: var(--color-line); --ch-edge: var(--color-line-strong);
+  --ch-main: var(--color-accent); --ch-on: var(--color-on-accent); --ch-deep: var(--color-accent-strong); --ch-wash: var(--color-sunken); --ch-tint: var(--color-page); --ch-good: var(--status-decided-ink); --ch-focus: var(--color-focus);
+  --ch-title: var(--font-display); --ch-read: var(--font-body); --ch-round: var(--radius-2); --ch-round-lg: var(--radius-4);
+}
 .ask-title { font-size: var(--text-xl); margin-bottom: var(--space-3); }
 .ask-more { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-sm); font-weight: var(--font-weight-strong); }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
