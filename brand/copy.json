@@ -113,6 +113,12 @@
     "parked": "Set aside",
     "abandoned": "Dropped"
   },
+  "chat": {
+    "ask": "Talk it over with me",
+    "hint": "Tell me what you're deciding, or give me something to work out.",
+    "starters": ["Should I ", "Have we decided this before: ", "Give me three roads for ", "Where could this plan wash out: "],
+    "alone": ""
+  },
   "ui": {
     "skip": "Skip to the page",
     "pause_motion": "Pause the scene",
