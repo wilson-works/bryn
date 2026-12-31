@@ -41,10 +41,10 @@ const stage = (when, people, on, o = {}) =>
 
 const leftOnMap = (w = B) => reach(w, [SL, [54, 160], [72, 180]], { at: [80, 181, 96] });
 const rightOnTable = () => reach(B, [SR, [150, 158], [134, 180]], { at: [126, 182, -96], mirror: true });
-const withMug = () => reach(B, [SR, [150, 158], [136, 172]], { at: [129, 167, 0], held: at(122, 178, 0, 1.1, mug()) });
-const withMugLeft = () => reach(B, [SL, [50, 158], [66, 172]], { at: [73, 168, 0], mirror: true, held: at(80, 178, 0, 1.1, `<g transform="scale(-1 1)">${mug()}</g>`) });
+const withMug = () => reach(B, [SR, [150, 158], [136, 172]], { hand: 'hold', mirror: true, at: [129, 167, 0], held: at(122, 178, 0, 1.1, mug()) });
+const withMugLeft = () => reach(B, [SL, [50, 158], [66, 172]], { hand: 'hold', at: [73, 168, 0], held: at(80, 178, 0, 1.1, `<g transform="scale(-1 1)">${mug()}</g>`) });
 const pencil = (c) => `<path d="M-1 -20L1 14" stroke="${O}" stroke-width="6.4" stroke-linecap="round"/><path d="M-1 -20L.8 10" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/><path d="M-.6 9H2.4L1.2 16Z" fill="#F1DDB4" stroke="${O}" stroke-width="1"/>`;
-const drawing = (dx, dy, c, w = B) => reach(w, [SR, [152 + dx * 0.3, 157], [136 + dx, 173 + dy]], { at: [129 + dx, 172 + dy, -8], held: at(126 + dx, 176 + dy, 26, 1, pencil(c)) });
+const drawing = (dx, dy, c, w = B) => reach(w, [SR, [152 + dx * 0.3, 157], [136 + dx, 173 + dy]], { hand: 'hold', mirror: true, at: [129 + dx, 172 + dy, -8], held: at(126 + dx, 176 + dy, 26, 1, pencil(c)) });
 
 /* ------------------------------------------------------------------ things on the table */
 
@@ -123,7 +123,7 @@ export function council() {
   const list = Object.values(RANGERS);
   const look = [{ mouth: 'flat', brows: 'doubt', eyes: { dx: -2, dy: 3.5 } }, { mouth: 'flat', brows: 'focus', eyes: { dx: 0, dy: 4 } }, { mouth: 'warm', brows: 'up', eyes: { dx: 1, dy: 2 } }, { mouth: 'smile', brows: 'up', eyes: { dx: -3, dy: -3 } }, { mouth: 'smile', brows: 'focus', eyes: { dx: 1, dy: 4 } }];
   const tilt = [-4, 2, -2, 5, 2];
-  const people = list.map((w, i) => person(w, FIVE[i], S5, { tilt: tilt[i], faces: life(w, look[i], `phase-${i + 1}`, { mouth: 'smile' }), hands: leftOnMap(w) + reach(w, [SR, [150, 158], [134, 180]], { at: [127, 180, -8], held: at(124, 184, 24, 1, pencil(ROAD[w.key])) }) }));
+  const people = list.map((w, i) => person(w, FIVE[i], S5, { tilt: tilt[i], faces: life(w, look[i], `phase-${i + 1}`, { mouth: 'smile' }), hands: leftOnMap(w) + reach(w, [SR, [150, 158], [134, 180]], { hand: 'hold', mirror: true, at: [127, 180, -8], held: at(124, 184, 24, 1, pencil(ROAD[w.key])) }) }));
   return scene('council', 'The five senior trail rangers of the council along the map table, each writing alone on a sheet of their own',
     stage('day', people, FIVE.map((x, i) => sheet(x - 4 + (i - 2) * 2, 257, ROAD[list[i].key], 0.95)).join('')));
 }
@@ -136,7 +136,7 @@ export function review() {
   const page = at(100, 160, 0, 1, `<rect x="-28" y="-26" width="56" height="58" rx="2.5" fill="#FBF6EA" stroke="${O}" stroke-width="2"/><path d="M14 -25H27V31H20Z" fill="#E6DCC6"/>`);
   const people = list.map((w, i) => person(w, FIVE[i], S5, {
     tilt: [2, -2, 3, -3, 2][i], faces: life(w, { mouth: 'flat', brows: i % 2 ? 'up' : 'calm', eyes: { dx: dx[i], dy: 4.5 } }, `phase-${i + 1}`, { brows: 'doubt', eyes: { dx: -dx[i], dy: 4.5 } }),
-    hands: page + reach(w, [SL, [50, 160], [64, 170]], { at: [73, 168, 0] }) + reach(w, [SR, [150, 160], [136, 170]], { at: [127, 168, 0], mirror: true }) }));
+    hands: page + reach(w, [SL, [50, 160], [64, 170]], { hand: 'edge', at: [73, 168, 0] }) + reach(w, [SR, [150, 160], [136, 170]], { hand: 'edge', at: [127, 168, 0], mirror: true }) }));
   return scene('review', 'The five senior trail rangers in matching grey, each reading a page with no name on it',
     stage('day', people, ''));
 }
@@ -147,7 +147,7 @@ export function verdict() {
   const xs = [172, 234, 436, 402, 468], feet = [232, 232, 172, 232, 232];
   const look = ['doubt', 'calm', 'up', 'calm', 'soft'];
   const people = Object.values(RANGERS).map((w, i) => person(w, xs[i], 0.62, { foot: feet[i], tilt: i < 2 ? 4 : -4, faces: life(w, { mouth: i ? 'smile' : 'flat', brows: look[i], eyes: { dx: i < 2 ? 4 : -4, dy: 2 } }, `phase-${i + 1}`, { mouth: 'warm' }) }));
-  const point = (d) => reach(B, [SR, [154, 156], [146 + d, 176]], { hand: 'point', at: [147 + d, 185, 170] });
+  const point = (d) => reach(B, [SR, [154, 156], [146 + d, 176]], { at: [147 + d, 180, 200], mirror: true });
   const bryn = person(B, 316, 0.98, { faces: life(B, { mouth: 'talk', brows: 'up' }, '', { mouth: 'smile' }), hands: leftOnMap() + frames('call', [point(0), point(5)]) });
   return scene('verdict', 'Evening in the lookout, the lamp lit: Bryn shows the road she would take on the map, the five senior trail rangers beside her',
     stage('dusk', [...people, bryn], map() + lantern(160, 264) + cup(490, 262), { lamps: [[160, 234, 170]] }));
@@ -164,7 +164,7 @@ export function waiting() {
 export function premortem() {
   const eyes = { dx: 2.6, dy: 4 };
   const bridge = `<path d="M322 252l11 1.5l-3 4l-10 -1.5ZM350 252.5l11 -1l4 3.6l-12 1.6Z" fill="#8F6239" stroke="${O}" stroke-width="1.2"/>`;
-  const point = (d) => reach(B, [SR, [154, 156], [142 + d, 174]], { hand: 'point', at: [142 + d, 183, 176] });
+  const point = (d) => reach(B, [SR, [154, 156], [142 + d, 174]], { at: [142 + d, 178, 200], mirror: true });
   const who = person(B, 292, S0, { tilt: 3, faces: life(B, { mouth: 'flat', brows: 'worry', eyes }, '', { eyes: { dx: -2.6, dy: 4 } }), hands: leftOnMap() + frames('call', [point(0), point(4)]) });
   return scene('premortem', 'Bryn at the map with rain on the window and the lamp lit, her finger by a bridge that has washed out',
     stage('storm', [who], map({ roads: [['M218 262C236 254 276 262 316 254', RED], ['M368 253C378 250 384 246 394 240', RED]], pins: [[218, 261, '#4E7E8C'], [395, 239, RED]], cross: [342, 260] }) + bridge + lantern(166, 262) + compass(486, 254), { lamps: [[166, 232, 170]] }));
@@ -174,8 +174,8 @@ export function premortem() {
 export function filing() {
   const eyes = { dx: 0, dy: 4.4 };
   const held = at(96, 172, -6, 1.45, riverStone(34, 22));
-  const brush = (d) => reach(B, [SR, [156, 155], [146 + d, 162]], { at: [138 + d, 159, -20], held: at(126 + d, 162, 52, 1, ln('M0 -22L0 6', O, 5) + ln('M0 -22L0 4', '#C99A66', 2.8) + op('M-3 4H3L2 12L0 15L-2 12Z', RED, 1.2)) });
-  const who = person(B, CX, S0, { tilt: -3, faces: life(B, { mouth: 'smile', eyes }, '', { mouth: 'warm', eyes }), hands: reach(B, [SL, [48, 158], [60, 178]], { at: [68, 178, 90], held }) + frames('write', [brush(0), brush(-4), brush(-8)]) });
+  const brush = (d) => reach(B, [SR, [156, 155], [146 + d, 162]], { hand: 'hold', mirror: true, at: [138 + d, 159, -20], held: at(126 + d, 162, 52, 1, ln('M0 -22L0 6', O, 5) + ln('M0 -22L0 4', '#C99A66', 2.8) + op('M-3 4H3L2 12L0 15L-2 12Z', RED, 1.2)) });
+  const who = person(B, CX, S0, { tilt: -3, faces: life(B, { mouth: 'smile', eyes }, '', { mouth: 'warm', eyes }), hands: reach(B, [SL, [48, 158], [60, 178]], { hand: 'edge', at: [68, 178, 0], held }) + frames('write', [brush(0), brush(-4), brush(-8)]) });
   return scene('filing', 'Bryn painting a red mark on a smooth stone, the shelf behind her with a space left for it',
     stage('day', [who], paint(436, 262) + pebble(212, 262, 32, 14) + pebble(178, 256, 24, 11, { c: ['#A9B0B4', '#838C92', '#CFD5D8'] }) + compass(486, 252), { gap: true }));
 }
@@ -184,7 +184,7 @@ export function filing() {
 export function consulting() {
   const eyes = { dx: 3.4, dy: 2.5 };
   const held = at(161, 137, 8, 1.35, riverStone(32, 21, ['#CDB692', '#A8906A', '#E6D6B8']));
-  const who = person(B, 292, S0, { tilt: 4, faces: life(B, { mouth: 'smile', brows: 'up', eyes }, '', { brows: 'focus', eyes: { dx: 0, dy: 4.4 } }), hands: leftOnMap() + reach(B, [SR, [160, 164], [163, 158]], { at: [161, 150, 0], held }) });
+  const who = person(B, 292, S0, { tilt: 4, faces: life(B, { mouth: 'smile', brows: 'up', eyes }, '', { brows: 'focus', eyes: { dx: 0, dy: 4.4 } }), hands: leftOnMap() + reach(B, [SR, [160, 164], [163, 158]], { hand: 'edge', at: [161, 150, -90], held }) });
   return scene('consulting', 'Bryn holding an old marked stone from the shelf over her open log, checking what was decided before',
     stage('day', [who], logbook(292, 254) + jar(166, 256) + pebble(452, 262, 30, 13) + pebble(486, 256, 22, 10, { c: ['#8B8A86', '#676661', '#AFAEA9'], mark: '#E0A643' }), { gap: true }));
 }
