@@ -22,8 +22,8 @@ export const wrist = (c, from, to, w = 8.4) => {
   return `<g fill="none"><path d="${d}" stroke="${c.skinShade}" stroke-width="${w}" transform="translate(.9 .9)"/><path d="${d}" stroke="${c.skin}" stroke-width="${w}"/></g>`;
 };
 
-/** Waving, or showing the way. */
-export const open = (c) => solid(c, palm() + line('M-4.4 -1L-5.4 -10M0 -2L0 -12M4.4 -1L5.4 -10', 4.6) + line('M-6.6 4L-11.6 -0.8', 4.8));
+/** Waving, or showing the way. key: a class name; then each finger is a line of its own (key1 to key3), so it can click by itself. */
+export const open = (c, key) => solid(c, palm() + (key ? ['M-4.4 -1L-5.4 -10', 'M0 -2L0 -12', 'M4.4 -1L5.4 -10'].map((d, i) => line(d, 4.6).replace('<path', `<path class="${key}${i + 1}"`)).join('') : line('M-4.4 -1L-5.4 -10M0 -2L0 -12M4.4 -1L5.4 -10', 4.6)) + line('M-6.6 4L-11.6 -0.8', 4.8));
 
 /** At rest on a table, a page or a hip, seen from the back. thumb: false where the thumb would lie out of sight; dx, dy where its shadow falls. */
 export const rest = (c, { thumb = true, dx, dy } = {}) => solid(c, palm(7.3, 6.8) + line('M-4.5 -1L-5.1 -7.8M0.2 -2L0.2 -9.6M4.8 -1L5.3 -7.6', 4.6) + (thumb ? line('M-5.8 3.2L-10.6 -1.6', 4.8) : ''), dx, dy);
