@@ -18,7 +18,7 @@ export function door() {
   const p = 'bryn-door', A = BRYN.arm, C = BRYN.C;
   const bar = (d, w) => `<path d="${d}" stroke="${A.shade}" stroke-width="${w + 1.6}" stroke-linecap="round" transform="translate(.9 .9)"/><path d="${d}" stroke="${A.base}" stroke-width="${w}" stroke-linecap="round"/>`;
   const roll = `<g transform="translate(54 154) rotate(-16)"><rect x="-6.5" y="-32" width="13" height="58" rx="3" fill="#F3E8CB" stroke="${O}" stroke-width="1.6"/><rect x="2" y="-31" width="4" height="56" rx="1.5" fill="#DFD0A8"/><ellipse cy="-32" rx="6.5" ry="2.6" fill="#FBF6EA" stroke="${O}" stroke-width="1.3"/><rect x="-7" y="-19" width="14" height="4.6" rx="1.5" fill="#C8432F" stroke="${O}" stroke-width="1"/></g>`;
-  const held = reach(BRYN, [SL, [44, 148], [48, 160]], { at: [55, 162, 78], held: roll });
+  const held = reach(BRYN, [SL, [44, 148], [48, 160]], { hand: 'hold', at: [55, 162, -16], held: roll });
   const fore = bar(`M${ELBOW[0]} ${ELBOW[1]}L174 122`, 16) + at(179, 109, 20, 1.2, handOpen(C));
   const fig = standing(BRYN, { tilt: 3, face: { mouth: 'warm', brows: 'up' } }) + held + bar(`M130 130L${ELBOW[0]} ${ELBOW[1]}`, 17.5) + `<g class="${p}-wave">${fore}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" id="${p}" class="${p}" role="img" aria-labelledby="${p}-title">
