@@ -9,7 +9,8 @@
  * Local box: the door box, 200 by 220. Head x 48 to 152, y 22 to 118; shoulders at y 127; the table cuts the figure at
  * about y 166. body() goes behind the table and reach() (forearms, hands and what they hold) goes over it.
  */
-import { arm, at, chain, eye, eyeShut, f, handFist, handOpen, handPoint, HEAD, HEAD_SHADE, lock } from './rig.mjs';
+import { arm, at, chain, eye, eyeShut, f, handOpen, HEAD, HEAD_SHADE, lock } from './rig.mjs';
+import { edge, hold, rest } from './hands.mjs';
 
 export { HEAD };
 export const SHADOW = '#2A1D14';
@@ -215,7 +216,7 @@ export function reach(w, pts, o = {}) {
   const [e, wr] = [pts[1], pts[2]];
   const ang = (Math.atan2(wr[1] - e[1], wr[0] - e[0]) * 180) / Math.PI;
   const cuff = at(wr[0], wr[1], ang, 1, `<rect x="-4" y="-9" width="8" height="18" rx="3.400" fill="${A.shade}"/><rect x="-4" y="-9" width="7" height="17" rx="3.200" fill="${A.base}"/>`);
-  const H = { open: handOpen, fist: handFist, point: handPoint }[o.hand || 'fist'];
+  const H = { open: handOpen, rest, hold, edge }[o.hand || 'rest'];
   const d = ((ang + 90) * Math.PI) / 180;
   const hx = o.at ? o.at[0] : wr[0] + 7.500 * Math.cos((ang * Math.PI) / 180), hy = o.at ? o.at[1] : wr[1] + 7.500 * Math.sin((ang * Math.PI) / 180);
   const hr = o.at && o.at[2] !== undefined ? o.at[2] : ang + 90;
